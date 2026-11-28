@@ -101,9 +101,24 @@ void NetGraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
 void NetGraphWidget::resetGraph()
 {
     m_sampleHistory->clear();
-    m_sampleHistory->setMinimumLevel(1024);
     m_history.clear();
-    m_maxVal = 1024; // Riporta la soglia al minimo iniziale (1 KB/s)
+    switch (m_unitMode)
+    {
+        case UnitMode::UnitModeNet:
+            m_sampleHistory->setMinimumLevel(1024);
+            m_maxVal = 1024; // Riporta la soglia al minimo iniziale (1 KB/s)
+            break;
+        case UnitMode::UnitModePercent:
+            m_sampleHistory->setMinimumLevel(0);
+            m_maxVal = 100;
+            break;
+        case UnitMode::UnitModeMemory:
+            m_sampleHistory->setMinimumLevel(BYTES_PER_MB * 1024);
+            //m_maxVal = BYTES_PER_MB * 1024;
+            break;
+            // default:
+            // break;
+    }
     update();
 }
 
@@ -545,8 +560,25 @@ void NetGraphWidget::setDrawMode(DrawMode newMode)
 void NetGraphWidget::setUnitMode(UnitMode newMode)
 {
     m_unitMode = newMode;
-    if (m_unitMode == NetGraphWidget::UnitMode::UnitModePercent) m_maxVal = 100;
+    // if (m_unitMode == NetGraphWidget::UnitMode::UnitModePercent) m_maxVal = 100;
     // else m_maxVal = m_sampleHistory->maxValueInLast(m_sampleHistory->sampleCount(), 0);
+    switch (m_unitMode)
+    {
+        case UnitMode::UnitModeNet:
+            m_sampleHistory->setMinimumLevel(1024);
+            m_maxVal = 1024; // Riporta la soglia al minimo iniziale (1 KB/s)
+            break;
+        case UnitMode::UnitModePercent:
+            m_sampleHistory->setMinimumLevel(0);
+            m_maxVal = 100;
+            break;
+        case UnitMode::UnitModeMemory:
+            m_sampleHistory->setMinimumLevel(BYTES_PER_MB * 1024);
+            m_maxVal = BYTES_PER_MB * 1024;
+            break;
+            // default:
+            // break;
+    }
     update();
 }
 

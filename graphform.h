@@ -57,6 +57,15 @@ private:
     void updateX11SkipTaskbar();
     void readSettings();
     void savePosition();
+    void on_actionSettings_triggered();
+    void on_actionAbout_triggered();
+    void on_pauseChanged();
+signals:
+    void settingsRequested(); // custom signal
+    void aboutRequested(); // custom signal
+    void hideRequested(QWidget *form); // custom signal
+    void pauseStateChanged(QWidget *); // custom signal
+
 };
 
 #endif // GRAPHFORM_H

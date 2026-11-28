@@ -23,6 +23,9 @@ GraphForm::GraphForm(QWidget *parent) :
     ui->labelCurrent->setVisible(true);
     ui->labelAvg->setVisible(false);
     ui->labelMax->setVisible(false);
+    connect(ui->netGraph, &NetGraphWidget::settingsRequested, this, &GraphForm::on_actionSettings_triggered);
+    connect(ui->netGraph, &NetGraphWidget::aboutRequested, this, &GraphForm::on_actionAbout_triggered);
+    connect(ui->netGraph, &NetGraphWidget::pauseStateChanged, this, &GraphForm::on_pauseChanged);
 }
 
 GraphForm::~GraphForm()
@@ -42,6 +45,21 @@ void GraphForm::savePosition()
         settings->setValue("WinVisible" + this->windowTitle(), isVisible());
         settings->sync();
     }
+}
+
+void GraphForm::on_actionSettings_triggered()
+{
+    emit settingsRequested();
+}
+
+void GraphForm::on_actionAbout_triggered()
+{
+    emit aboutRequested();
+}
+
+void GraphForm::on_pauseChanged()
+{
+    emit pauseStateChanged(this);
 }
 
 void GraphForm::closeEvent(QCloseEvent *event)
@@ -72,7 +90,7 @@ NetGraphWidget *GraphForm::graphWidget() const
 
 void GraphForm::readSettings()
 {
-    qDebug() << __PRETTY_FUNCTION__;
+    qDebug() << __PRETTY_FUNCTION__ << this->objectName();
     // m_bShowAvgMax = settings->value("ShowAvgMaxNet", true).toBool();
     // ui->labelAvg->setVisible(m_bShowAvgMax);
     // ui->labelMax->setVisible(m_bShowAvgMax);

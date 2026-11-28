@@ -35,9 +35,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_memForm->setWindowTitle("Memory");
     setWindowTitle("Network");
     // setWindowTitle(QString("QMonitor [%1]").arg(m_iface));
-    m_netForm->setUnit(NetGraphWidget::UnitMode::UnitModeNet);
-    m_cpuForm->setUnit(NetGraphWidget::UnitMode::UnitModePercent);
-    m_memForm->setUnit(NetGraphWidget::UnitMode::UnitModeMemory);
     m_networkHistory = new SampleHistory(2, this);   // rx, tx (bytes/s)
     m_cpuHistory = new SampleHistory(1, this);   // total load (%)
     m_memoryHistory = new SampleHistory(3, this);   // ram, swap, zram (% of their total)
@@ -45,6 +42,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_netForm->setSampleHistory(m_networkHistory);
     m_cpuForm->setSampleHistory(m_cpuHistory);
     m_memForm->setSampleHistory(m_memoryHistory);
+    m_netForm->setUnit(NetGraphWidget::UnitMode::UnitModeNet);
+    m_cpuForm->setUnit(NetGraphWidget::UnitMode::UnitModePercent);
+    m_memForm->setUnit(NetGraphWidget::UnitMode::UnitModeMemory);
     connect(m_netForm->graphWidget(), &NetGraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(m_cpuForm->graphWidget(), &NetGraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(m_memForm->graphWidget(), &NetGraphWidget::hideRequested, this, &MainWindow::hideForm);
@@ -80,6 +80,15 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->netGraph, &NetGraphWidget::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
     connect(ui->netGraph, &NetGraphWidget::hideRequested, this, &MainWindow::hide);
     connect(ui->netGraph, &NetGraphWidget::pauseStateChanged, this, &MainWindow::on_pauseChanged);
+    connect(m_netForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
+    connect(m_cpuForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
+    connect(m_memForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
+    connect(m_netForm, &GraphForm::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
+    connect(m_cpuForm, &GraphForm::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
+    connect(m_memForm, &GraphForm::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
+    connect(m_netForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
+    connect(m_cpuForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
+    connect(m_memForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
     // m_trayIconNet = new QSystemTrayIcon(this);
     // m_trayIconNet->setIcon(this->windowIcon());
     // m_trayIconCPU = new QSystemTrayIcon(this);
@@ -843,7 +852,7 @@ void MainWindow::updateStats()
                 m_netScaleBytes = m_networkHistory->maxValueInLast(m_trayIconsSize, 0);
                 m_trayIconNet->setIcon(ui->netGraph->renderTrayPixmap(*m_networkHistory, colors_net, m_netScaleBytes, m_trayIconsSize));
                 ui->netGraph->addData(rxSpeed, txSpeed);
-                m_netForm->setMaxVal(m_networkHistory->maxValue());
+                m_netForm->setMaxVal(qMax(m_networkHistory->maxValue(),1024));
                 m_netForm->update();
                 //m_trayIcon->showMessage(QString(""),QString("Down: %1\nUp: %2").arg(formatBytes(rxSpeed)).arg(formatBytes(txSpeed)),QSystemTrayIcon::Information,5000);
                 QString sNetTooltip = QString("Down: %1\nUp: %2") .arg(s_rxSpeed, s_txSpeed);
