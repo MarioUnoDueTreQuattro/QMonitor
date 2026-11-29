@@ -13,7 +13,7 @@ GraphWidget::GraphWidget(QWidget *parent)
     : QWidget(parent)
     , m_maxVal(1024)
 {
-     setMinimumSize(80, 60);
+    setMinimumSize(80, 60);
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, &QWidget::customContextMenuRequested, this, &GraphWidget::showContextMenu);
     m_gridFont = QFont("SansSerif", 8);
@@ -124,8 +124,11 @@ void GraphWidget::resetGraph()
 
 void GraphWidget::setPaused(bool pausedState)
 {
+    // if (paused() == false) m_actPause->setText("Pause");
+    // else m_actPause->setText("Resume");
     m_paused = pausedState;
-    emit pauseStateChanged();
+    update();
+    emit pauseStateChanged(m_paused);
 }
 
 // QString NetGraphWidget::formatBytes(qint64 bytes) const
@@ -485,6 +488,17 @@ void GraphWidget::paintEvent(QPaintEvent *)
             double stepX = static_cast<double>(graphRect.width() - 1) / (m_history.size() - 1);
             drawSeriesLines(painter, m_penRx, true, graphRect, stepX);
             drawSeriesLines(painter, m_penTx, false, graphRect, stepX);
+        }
+        if (m_paused)
+        {
+            painter.save();
+            painter.setOpacity(0.4);
+            QPixmap pausePixmap = QIcon::fromTheme("media-playback-pause").pixmap(32, 32);
+            painter.drawPixmap(
+                graphRect.center().x() - pausePixmap.width() / 2,
+                graphRect.center().y() - pausePixmap.height() / 2,
+                pausePixmap);
+            painter.restore();
         }
     }
     // Fase 1: linee della griglia orizzontale

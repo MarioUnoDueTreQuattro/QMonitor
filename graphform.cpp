@@ -59,9 +59,9 @@ void GraphForm::on_actionAbout_triggered()
     emit aboutRequested();
 }
 
-void GraphForm::on_pauseChanged()
+void GraphForm::on_pauseChanged(bool pauseState)
 {
-    emit pauseStateChanged(this);
+    emit pauseStateChanged(this, pauseState);
 }
 
 void GraphForm::closeEvent(QCloseEvent *event)

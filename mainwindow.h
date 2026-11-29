@@ -62,12 +62,6 @@ private:
     QVector<QColor> colors_net;
     QVector<QColor> colors_cpu;
     QVector<QColor> colors_ram;
-    // QMenu *trayMenuNet;
-    // QAction *actAbout;
-    // QAction *actPause;
-    // QAction *showHideAction;
-    // QAction *quitAction;
-    // QAction *actSettings;
     QAction *m_actToggleNetWindow;
     QAction *m_actToggleCPUWindow;
     QAction *m_actToggleMemWindow;

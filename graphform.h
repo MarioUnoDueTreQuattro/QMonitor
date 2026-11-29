@@ -59,12 +59,12 @@ private:
     void savePosition();
     void on_actionSettings_triggered();
     void on_actionAbout_triggered();
-    void on_pauseChanged();
+    void on_pauseChanged(bool pauseState);
 signals:
     void settingsRequested(); // custom signal
     void aboutRequested(); // custom signal
     void hideRequested(QWidget *form); // custom signal
-    void pauseStateChanged(QWidget *); // custom signal
+    void pauseStateChanged(QWidget *, bool pauseState); // custom signal
 
 };
 
