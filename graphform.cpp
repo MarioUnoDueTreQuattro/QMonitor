@@ -205,6 +205,11 @@ void GraphForm::setTooltipText(QString sText)
     ui->graphWidget->updateToolTipLive(ui->graphWidget, sText);
 }
 
+void GraphForm::setPaused(bool pauseState)
+{
+ui->graphWidget->setPaused(pauseState);
+}
+
 void GraphForm::setMaxVal(qint64 newMaxVal)
 {
     m_maxVal = newMaxVal;

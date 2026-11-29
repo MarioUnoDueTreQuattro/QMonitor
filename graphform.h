@@ -33,6 +33,7 @@ public:
     void setMaxGridDivisions(int newMaxGridDivisions);
     void setCurrentText(QString);
     void setTooltipText(QString);
+    void setPaused(bool pauseState);
 
 protected:
     void closeEvent(QCloseEvent *event) override;

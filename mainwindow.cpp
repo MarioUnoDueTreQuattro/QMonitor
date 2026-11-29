@@ -1019,14 +1019,25 @@ QString MainWindow::formatBytesToMB(qint64 bytes)
     return QString("%1 MB").arg(bytes / (BYTES_PER_MB), 0, 'f', 0);
 }
 
+void MainWindow::on_pauseChanged()
+{
+    qDebug() << __PRETTY_FUNCTION__;
+    if (ui->netGraph->paused() == false) m_actPause->setText("Pause");
+    else m_actPause->setText("Resume");
+}
+
 void MainWindow::on_btnPause_clicked()
 {
+    qDebug() << __PRETTY_FUNCTION__;
     if (ui->netGraph->paused() == false)
         // if (m_timer->isActive())
     {
         //m_timer->stop();
         ui->btnPause->setText("Resume");
         ui->netGraph->setPaused(true);
+        // m_cpuForm->setPaused(true);
+        // m_netForm->setPaused(true);
+        // m_memForm->setPaused(true);
         m_actPause->setText("Resume");
         m_actPause->setChecked(true);
     }
@@ -1035,6 +1046,9 @@ void MainWindow::on_btnPause_clicked()
         //m_timer->start(2000);
         ui->btnPause->setText("Pause");
         ui->netGraph->setPaused(false);
+        // m_cpuForm->setPaused(false);
+        // m_netForm->setPaused(false);
+        // m_memForm->setPaused(false);
         m_actPause->setText("Pause");
         m_actPause->setChecked(false);
         // Importante: azzeriamo i contatori precedenti alla ripresa,
@@ -1042,12 +1056,6 @@ void MainWindow::on_btnPause_clicked()
         m_lastRx = 0;
         m_lastTx = 0;
     }
-}
-
-void MainWindow::on_pauseChanged()
-{
-    if (ui->netGraph->paused() == false) m_actPause->setText("Pause");
-    else m_actPause->setText("Resume");
 }
 
 void MainWindow::on_btnReset_clicked()
