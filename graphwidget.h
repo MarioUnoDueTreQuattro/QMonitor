@@ -1,5 +1,5 @@
-#ifndef NETGRAPHWIDGET_H
-#define NETGRAPHWIDGET_H
+#ifndef GRAPHWIDGET_H
+#define GRAPHWIDGET_H
 
 #include "samplehistory.h"
 #include <QWidget>
@@ -7,11 +7,11 @@
 #include <QDateTime>
 #include <QPen>
 
-class NetGraphWidget : public QWidget
+class GraphWidget : public QWidget
 {
     Q_OBJECT
 public:
-    explicit NetGraphWidget(QWidget *parent = nullptr);
+    explicit GraphWidget(QWidget *parent = nullptr);
     enum class DrawMode { DrawModeLines, DrawModeBars };
     enum class UnitMode { UnitModeNet, UnitModePercent, UnitModeMemory };
     void addData(qint64 rxSpeed, qint64 txSpeed);
@@ -88,4 +88,4 @@ signals:
 
 };
 
-#endif // NETGRAPHWIDGET_H
+#endif // GRAPHWIDGET_H

@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include <QSettings>
-#include "netgraphwidget.h"
+#include "graphwidget.h"
 
 namespace Ui
 {
@@ -15,9 +15,9 @@ class GraphForm : public QWidget
     Q_OBJECT
 
 public:
-    explicit GraphForm(QWidget *parent = nullptr);
+    explicit GraphForm(const QString &name = "GraphForm", QWidget *parent = nullptr);
     ~GraphForm();
-    void setUnit(NetGraphWidget::UnitMode unit);
+    void setUnit(GraphWidget::UnitMode unit);
     void setSampleHistory(SampleHistory *newSampleHistory);
     void setColors(const QVector<QColor> &newColors);
     void setBorderColor(const QColor &newColor);
@@ -29,7 +29,7 @@ public:
     void setWindowFrameless(bool frameless);
     void setWindowAlwaysOnTop(bool enabled);
     void setWindowShowInTaskbar(bool showInTaskbar);
-    NetGraphWidget* graphWidget() const;
+    GraphWidget *graphWidget() const;
     void setMaxGridDivisions(int newMaxGridDivisions);
     void setCurrentText(QString);
     void setTooltipText(QString);

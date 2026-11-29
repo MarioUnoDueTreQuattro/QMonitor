@@ -16,7 +16,7 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <widget class="NetGraphWidget" name="netGraph" native="true">
+     <widget class="GraphWidget" name="netGraph" native="true">
       <property name="sizePolicy">
        <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
         <horstretch>0</horstretch>
@@ -137,9 +137,9 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>NetGraphWidget</class>
+   <class>GraphWidget</class>
    <extends>QWidget</extends>
-   <header>netgraphwidget.h</header>
+   <header>graphwidget.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.19)
 project(QMonitor LANGUAGES CXX)
-set(APP_VERSION "0.1.6")
+set(APP_VERSION "0.1.7")
 configure_file(version.h.in version.h @ONLY)
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
@@ -15,7 +15,7 @@ qt_add_executable(QMonitor
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
-    netgraphwidget.h netgraphwidget.cpp
+    graphwidget.h graphwidget.cpp
     settings_dialog.ui
     settings_dialog.cpp
     settings_dialog.h

@@ -1,7 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include "netgraphwidget.h"
+#include "graphwidget.h"
 #include "samplehistory.h"
 #include "cpureader.h"
 #include <QMainWindow>

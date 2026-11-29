@@ -1,4 +1,4 @@
-#include "netgraphwidget.h"
+#include "graphwidget.h"
 #include "utils.h"
 #include <QPainter>
 #include <QPen>
@@ -9,13 +9,13 @@
 #include <QToolTip>
 #include <QContextMenuEvent>
 
-NetGraphWidget::NetGraphWidget(QWidget *parent)
+GraphWidget::GraphWidget(QWidget *parent)
     : QWidget(parent)
     , m_maxVal(1024)
 {
-    setMinimumSize(80, 60);
+     setMinimumSize(80, 60);
     setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(this, &QWidget::customContextMenuRequested, this, &NetGraphWidget::showContextMenu);
+    connect(this, &QWidget::customContextMenuRequested, this, &GraphWidget::showContextMenu);
     m_gridFont = QFont("SansSerif", 8);
     QFontMetrics fm(m_gridFont);
     m_labelHeight = fm.height();
@@ -23,7 +23,7 @@ NetGraphWidget::NetGraphWidget(QWidget *parent)
     m_updateIntervalNet = 2000;
 }
 
-void NetGraphWidget::showContextMenu(const QPoint &pos)
+void GraphWidget::showContextMenu(const QPoint &pos)
 {
     QMenu menu(this);
     QAction *actHide = menu.addAction(tr("Hide"));
@@ -66,12 +66,12 @@ void NetGraphWidget::showContextMenu(const QPoint &pos)
     }
 }
 
-bool NetGraphWidget::paused() const
+bool GraphWidget::paused() const
 {
     return m_paused;
 }
 
-void NetGraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
+void GraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
 {
     //qint64 now = QDateTime::currentMSecsSinceEpoch() / m_updateIntervalNet;
     m_history.append({rxSpeed, txSpeed});
@@ -98,7 +98,7 @@ void NetGraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
     update();
 }
 
-void NetGraphWidget::resetGraph()
+void GraphWidget::resetGraph()
 {
     m_sampleHistory->clear();
     m_history.clear();
@@ -122,7 +122,7 @@ void NetGraphWidget::resetGraph()
     update();
 }
 
-void NetGraphWidget::setPaused(bool pausedState)
+void GraphWidget::setPaused(bool pausedState)
 {
     m_paused = pausedState;
     emit pauseStateChanged();
@@ -151,7 +151,7 @@ QString NetGraphWidget::formatBytes(qint64 bytes) const
 }
 */
 
-void NetGraphWidget::resizeEvent(QResizeEvent *event)
+void GraphWidget::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
     // Quando la finestra viene ridimensionata, tronchiamo subito lo storico
@@ -174,7 +174,7 @@ void NetGraphWidget::resizeEvent(QResizeEvent *event)
     }
 }
 
-void NetGraphWidget::drawSeriesLines(QPainter &painter, const QPen &pen, bool useRx,
+void GraphWidget::drawSeriesLines(QPainter &painter, const QPen &pen, bool useRx,
     const QRect &graphRect, double stepX)
 {
     if (m_maxVal <= 0)
@@ -208,42 +208,42 @@ void NetGraphWidget::drawSeriesLines(QPainter &painter, const QPen &pen, bool us
     painter.drawPath(path);
 }
 
-void NetGraphWidget::setMaxVal(qint64 newMaxVal)
+void GraphWidget::setMaxVal(qint64 newMaxVal)
 {
     m_maxVal = newMaxVal;
 }
 
-void NetGraphWidget::setColors(const QVector<QColor> &newColors)
+void GraphWidget::setColors(const QVector<QColor> &newColors)
 {
     m_colors = newColors;
 }
 
-void NetGraphWidget::setBorderColor(const QColor &newColor)
+void GraphWidget::setBorderColor(const QColor &newColor)
 {
     m_borderPen.setColor(newColor);
 }
 
-void NetGraphWidget::setGridLinesColor(const QColor &newColor)
+void GraphWidget::setGridLinesColor(const QColor &newColor)
 {
     m_gridPen.setColor(newColor);
 }
 
-void NetGraphWidget::setGridLinesStyle(int rawValue)
+void GraphWidget::setGridLinesStyle(int rawValue)
 {
     m_gridPen.setStyle(static_cast<Qt::PenStyle>(rawValue));
 }
 
-void NetGraphWidget::setLabelColor(const QColor &newColor)
+void GraphWidget::setLabelColor(const QColor &newColor)
 {
     m_labelPen.setColor(newColor);
 }
 
-void NetGraphWidget::setSampleHistory(SampleHistory *history)
+void GraphWidget::setSampleHistory(SampleHistory *history)
 {
     m_sampleHistory = history;
 }
 
-void NetGraphWidget::drawSeriesBars(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, bool isTray)
+void GraphWidget::drawSeriesBars(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, bool isTray)
 {
     if (m_maxVal <= 0 || m_history.isEmpty())
         return;
@@ -272,7 +272,7 @@ void NetGraphWidget::drawSeriesBars(QPainter &painter, const QPen &pen, bool use
     painter.drawLines(lines);
 }
 
-void NetGraphWidget::drawSeriesBars2(QPainter &painter, const QRect &graphRect,
+void GraphWidget::drawSeriesBars2(QPainter &painter, const QRect &graphRect,
     const SampleHistory &history,
     const QVector<QColor> &seriesColors, double maxValue)
 {
@@ -308,7 +308,7 @@ void NetGraphWidget::drawSeriesBars2(QPainter &painter, const QRect &graphRect,
     }
 }
 
-qint64 NetGraphWidget::getTrayVisibleMax(int visibleSamples) const
+qint64 GraphWidget::getTrayVisibleMax(int visibleSamples) const
 {
     qint64 maxVal = 1;
     int first =
@@ -322,12 +322,12 @@ qint64 NetGraphWidget::getTrayVisibleMax(int visibleSamples) const
     return maxVal;
 }
 
-void NetGraphWidget::setMaxGridDivisions(int newMaxGridDivisions)
+void GraphWidget::setMaxGridDivisions(int newMaxGridDivisions)
 {
     m_maxGridDivisions = newMaxGridDivisions;
 }
 
-QPixmap NetGraphWidget::renderTrayIcon(int size)
+QPixmap GraphWidget::renderTrayIcon(int size)
 {
     QPixmap pixmap(size, size);
     pixmap.fill(Qt::transparent);   // or a dark background, see below
@@ -342,7 +342,7 @@ QPixmap NetGraphWidget::renderTrayIcon(int size)
     return pixmap;
 }
 
-QPixmap NetGraphWidget::renderTrayPixmap(SampleHistory &history,
+QPixmap GraphWidget::renderTrayPixmap(SampleHistory &history,
     QVector<QColor> &colors, double maxValue, int size)
 {
     QPixmap pixmap(size, size);
@@ -352,7 +352,7 @@ QPixmap NetGraphWidget::renderTrayPixmap(SampleHistory &history,
     return pixmap;
 }
 
-void NetGraphWidget::paintTrayBars(QPainter &painter, const QRect &graphRect,
+void GraphWidget::paintTrayBars(QPainter &painter, const QRect &graphRect,
     const SampleHistory &history,
     const QVector<QColor> &seriesColors, double maxValue)
 {
@@ -381,12 +381,12 @@ void NetGraphWidget::paintTrayBars(QPainter &painter, const QRect &graphRect,
     }
 }
 
-void NetGraphWidget::setUpdateIntervalNet(int newUpdateIntervalNet)
+void GraphWidget::setUpdateIntervalNet(int newUpdateIntervalNet)
 {
     m_updateIntervalNet = newUpdateIntervalNet;
 }
 
-void NetGraphWidget::paintEvent(QPaintEvent *)
+void GraphWidget::paintEvent(QPaintEvent *)
 {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, false);
@@ -496,7 +496,7 @@ void NetGraphWidget::paintEvent(QPaintEvent *)
     }
 }
 
-qint64 NetGraphWidget::getMaxRx() const
+qint64 GraphWidget::getMaxRx() const
 {
     qint64 maxVal = 0;
     for (const auto &pt : m_history)
@@ -506,7 +506,7 @@ qint64 NetGraphWidget::getMaxRx() const
     return maxVal;
 }
 
-qint64 NetGraphWidget::getMaxTx() const
+qint64 GraphWidget::getMaxTx() const
 {
     qint64 maxVal = 0;
     for (const auto &pt : m_history)
@@ -516,7 +516,7 @@ qint64 NetGraphWidget::getMaxTx() const
     return maxVal;
 }
 
-qint64 NetGraphWidget::getAvgRx() const
+qint64 GraphWidget::getAvgRx() const
 {
     if (m_history.isEmpty()) return 0;
     qint64 sum = 0;
@@ -527,7 +527,7 @@ qint64 NetGraphWidget::getAvgRx() const
     return sum / m_history.size();
 }
 
-qint64 NetGraphWidget::getAvgTx() const
+qint64 GraphWidget::getAvgTx() const
 {
     if (m_history.isEmpty()) return 0;
     qint64 sum = 0;
@@ -538,7 +538,7 @@ qint64 NetGraphWidget::getAvgTx() const
     return sum / m_history.size();
 }
 
-void NetGraphWidget::setDrawMode(DrawMode newMode)
+void GraphWidget::setDrawMode(DrawMode newMode)
 {
     // if (newMode == m_drawMode)
     // return;
@@ -557,7 +557,7 @@ void NetGraphWidget::setDrawMode(DrawMode newMode)
     update();
 }
 
-void NetGraphWidget::setUnitMode(UnitMode newMode)
+void GraphWidget::setUnitMode(UnitMode newMode)
 {
     m_unitMode = newMode;
     // if (m_unitMode == NetGraphWidget::UnitMode::UnitModePercent) m_maxVal = 100;
@@ -582,7 +582,7 @@ void NetGraphWidget::setUnitMode(UnitMode newMode)
     update();
 }
 
-void NetGraphWidget::setDownloadColor(const QColor &newColor)
+void GraphWidget::setDownloadColor(const QColor &newColor)
 {
     if (!newColor.isValid() || newColor == m_penRx.color())
         return;
@@ -590,7 +590,7 @@ void NetGraphWidget::setDownloadColor(const QColor &newColor)
     update();   // schedule a repaint
 }
 
-void NetGraphWidget::setUploadColor(const QColor &newColor)
+void GraphWidget::setUploadColor(const QColor &newColor)
 {
     if (!newColor.isValid() || newColor == m_penTx.color())
         return;
@@ -598,7 +598,7 @@ void NetGraphWidget::setUploadColor(const QColor &newColor)
     update();   // schedule a repaint
 }
 
-void NetGraphWidget::updateToolTipLive(QWidget *widget, const QString &newText)
+void GraphWidget::updateToolTipLive(QWidget *widget, const QString &newText)
 {
     // 1. Aggiorna sempre il testo "memorizzato" per i futuri hover
     widget->setToolTip(newText);

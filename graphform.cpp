@@ -6,11 +6,13 @@
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
 
-GraphForm::GraphForm(QWidget *parent) :
+GraphForm::GraphForm(const QString &name, QWidget *parent) :
     QWidget(parent),
     ui(new Ui::GraphForm)
 {
     ui->setupUi(this);
+    setObjectName(name);
+    setWindowTitle(name);
     settings = new QSettings();
     ui->labelAvg->setText("");
     ui->labelMax->setText("");
@@ -23,9 +25,9 @@ GraphForm::GraphForm(QWidget *parent) :
     ui->labelCurrent->setVisible(true);
     ui->labelAvg->setVisible(false);
     ui->labelMax->setVisible(false);
-    connect(ui->netGraph, &NetGraphWidget::settingsRequested, this, &GraphForm::on_actionSettings_triggered);
-    connect(ui->netGraph, &NetGraphWidget::aboutRequested, this, &GraphForm::on_actionAbout_triggered);
-    connect(ui->netGraph, &NetGraphWidget::pauseStateChanged, this, &GraphForm::on_pauseChanged);
+    connect(ui->graphWidget, &GraphWidget::settingsRequested, this, &GraphForm::on_actionSettings_triggered);
+    connect(ui->graphWidget, &GraphWidget::aboutRequested, this, &GraphForm::on_actionAbout_triggered);
+    connect(ui->graphWidget, &GraphWidget::pauseStateChanged, this, &GraphForm::on_pauseChanged);
 }
 
 GraphForm::~GraphForm()
@@ -83,9 +85,9 @@ void GraphForm::closeEvent(QCloseEvent *event)
     event->ignore();
 }
 
-NetGraphWidget *GraphForm::graphWidget() const
+GraphWidget *GraphForm::graphWidget() const
 {
-    return ui->netGraph;
+    return ui->graphWidget;
 }
 
 void GraphForm::readSettings()
@@ -159,7 +161,7 @@ void GraphForm::showEvent(QShowEvent *event)
         updateX11SkipTaskbar();
     });
     m_maxGridDivisions = settings->value("MaxGridDivisions" + this->windowTitle(), 4).toInt();
-    ui->netGraph->setMaxGridDivisions(m_maxGridDivisions);
+    ui->graphWidget->setMaxGridDivisions(m_maxGridDivisions);
     m_hasBeenShown = true;
     // bool bIsVisible = settings->value("WinVisible" + this->windowTitle(), true).toBool();
     // if (!bIsVisible)
@@ -189,7 +191,7 @@ void GraphForm::resizeEvent(QResizeEvent *event)
 void GraphForm::setMaxGridDivisions(int newMaxGridDivisions)
 {
     m_maxGridDivisions = newMaxGridDivisions;
-    ui->netGraph->setMaxGridDivisions(m_maxGridDivisions);
+    ui->graphWidget->setMaxGridDivisions(m_maxGridDivisions);
 }
 
 void GraphForm::setCurrentText(QString sText)
@@ -200,45 +202,45 @@ void GraphForm::setCurrentText(QString sText)
 void GraphForm::setTooltipText(QString sText)
 {
     //ui->netGraph->setToolTip(sText);
-    ui->netGraph->updateToolTipLive(ui->netGraph, sText);
+    ui->graphWidget->updateToolTipLive(ui->graphWidget, sText);
 }
 
 void GraphForm::setMaxVal(qint64 newMaxVal)
 {
     m_maxVal = newMaxVal;
-    ui->netGraph->setMaxVal(m_maxVal);
+    ui->graphWidget->setMaxVal(m_maxVal);
 }
 
 void GraphForm::setColors(const QVector<QColor> &newColors)
 {
     m_colors = newColors;
-    ui->netGraph->setColors(m_colors);
+    ui->graphWidget->setColors(m_colors);
 }
 
 void GraphForm::setBorderColor(const QColor &newColor)
 {
-    ui->netGraph->setBorderColor(newColor);
+    ui->graphWidget->setBorderColor(newColor);
 }
 
 void GraphForm::setGridLinesColor(const QColor &newColor)
 {
-    ui->netGraph->setGridLinesColor(newColor);
+    ui->graphWidget->setGridLinesColor(newColor);
 }
 
 void GraphForm::setGridLinesStyle(int rawValue)
 {
-    ui->netGraph->setGridLinesStyle(rawValue);
+    ui->graphWidget->setGridLinesStyle(rawValue);
 }
 
 void GraphForm::setLabelColor(const QColor &newColor)
 {
-    ui->netGraph->setLabelColor(newColor);
+    ui->graphWidget->setLabelColor(newColor);
 }
 
 void GraphForm::setSampleHistory(SampleHistory *newSampleHistory)
 {
     m_sampleHistory = newSampleHistory;
-    ui->netGraph->setSampleHistory(m_sampleHistory);
+    ui->graphWidget->setSampleHistory(m_sampleHistory);
 }
 
 void GraphForm::updateX11SkipTaskbar()
@@ -372,8 +374,8 @@ void GraphForm::setWindowOpacityPercent(int percent)
     setWindowOpacity(clamped / 100.0);
 }
 
-void GraphForm::setUnit(NetGraphWidget::UnitMode unit)
+void GraphForm::setUnit(GraphWidget::UnitMode unit)
 {
-    ui->netGraph->setUnitMode(unit);
+    ui->graphWidget->setUnitMode(unit);
 }
 
