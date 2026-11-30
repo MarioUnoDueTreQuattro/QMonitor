@@ -13,6 +13,7 @@ public:
 
     // Returns 0..100. The first call returns 0 (no previous reading yet).
     double readLoadPercent();
+    double readLoadPercentOld();
 
 private:
     quint64 m_previousTotal;
