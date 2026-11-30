@@ -514,6 +514,27 @@ void GraphWidget::paintEvent(QPaintEvent *)
 
 qint64 GraphWidget::getMaxRx() const
 {
+    return m_sampleHistory->maxValue(0);
+}
+
+qint64 GraphWidget::getMaxTx() const
+{
+    return m_sampleHistory->maxValue(1);
+}
+
+qint64 GraphWidget::getAvgRx() const
+{
+    return m_sampleHistory->averageValue(0);
+}
+
+qint64 GraphWidget::getAvgTx() const
+{
+    return m_sampleHistory->averageValue(1);
+}
+
+/*
+qint64 GraphWidget::getMaxRx() const
+{
     qint64 maxVal = 0;
     for (const auto &pt : m_history)
     {
@@ -534,7 +555,6 @@ qint64 GraphWidget::getMaxTx() const
 
 qint64 GraphWidget::getAvgRx() const
 {
-    // TODO change from m_history to m_sampleHistory
     if (m_history.isEmpty()) return 0;
     qint64 sum = 0;
     for (const auto &pt : m_history)
@@ -554,6 +574,7 @@ qint64 GraphWidget::getAvgTx() const
     }
     return sum / m_history.size();
 }
+*/
 
 void GraphWidget::setDrawMode(DrawMode newMode)
 {

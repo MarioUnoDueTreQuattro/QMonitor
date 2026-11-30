@@ -75,6 +75,22 @@ qint64 SampleHistory::latestValue(int seriesIndex) const
 
 qint64 SampleHistory::maxValueInLast(int visibleSamples, qint64 minimumValue) const
 {
+    qint64 highestValue = minimumValue;
+    // Explicit template argument: qMax needs both arguments of the same type,
+    // and sampleCount() may return qsizetype while 0 is an int
+    const qsizetype firstIndex = qMax<qsizetype>(0, sampleCount() - visibleSamples);
+    for (qsizetype s = 0; s < m_series.size(); ++s)
+    {
+        const QVector<qint64> &series = m_series.at(s);
+        for (qsizetype i = firstIndex; i < series.size(); ++i)
+            highestValue = qMax(highestValue, series.at(i));
+    }
+    return highestValue;
+}
+
+/*
+qint64 SampleHistory::maxValueInLast(int visibleSamples, qint64 minimumValue) const
+{
     qint64 maxValue = minimumValue;
     int firstIndex = qMax(0, sampleCount() - visibleSamples);
     for (int s = 0; s < m_series.size(); ++s)
@@ -95,4 +111,31 @@ qint64 SampleHistory::maxValue() const
             maxValue = qMax(maxValue, series.at(i));
     }
     return maxValue;
+}
+*/
+qint64 SampleHistory::maxValue() const
+{
+    qint64 highestValue = 0;
+    for (qsizetype s = 0; s < m_series.size(); ++s)
+        highestValue = qMax(highestValue, maxValue(static_cast<int>(s)));
+    return highestValue;
+}
+
+qint64 SampleHistory::maxValue(int seriesIndex) const
+{
+    qint64 highestValue = 0;
+    const QVector<qint64> &series = seriesData(seriesIndex);
+    for (qsizetype i = 0; i < series.size(); ++i)
+        highestValue = qMax(highestValue, series.at(i));
+    return highestValue;
+}
+
+qint64 SampleHistory::averageValue(int seriesIndex) const
+{
+    const QVector<qint64> &series = seriesData(seriesIndex);
+    if (series.isEmpty()) return 0;
+    qint64 sum = 0;
+    for (qsizetype i = 0; i < series.size(); ++i) sum += series.at(i);
+    // Integer division, same behavior as the old implementation
+    return sum / series.size();
 }
