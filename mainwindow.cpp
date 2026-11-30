@@ -849,7 +849,10 @@ void MainWindow::updateStats()
                 m_netScaleBytes = m_networkHistory->maxValueInLast(m_trayIconsSize, 0);
                 m_trayIconNet->setIcon(ui->netGraph->renderTrayPixmap(*m_networkHistory, colors_net, m_netScaleBytes, m_trayIconsSize));
                 ui->netGraph->addData(rxSpeed, txSpeed);
-                m_netForm->setMaxVal(qMax(m_networkHistory->maxValue(), 1024));
+                const qint64 maxValueNet = qMax(m_networkHistory->maxValue(), 1024);
+                ui->netGraph->setMaxVal(maxValueNet);
+                ui->netGraph->update();
+                m_netForm->setMaxVal(maxValueNet);
                 m_netForm->update();
                 //m_trayIcon->showMessage(QString(""),QString("Down: %1\nUp: %2").arg(formatBytes(rxSpeed)).arg(formatBytes(txSpeed)),QSystemTrayIcon::Information,5000);
                 QString sNetTooltip = QString("Down: %1\nUp: %2") .arg(s_rxSpeed, s_txSpeed);
@@ -891,7 +894,8 @@ void MainWindow::updateStats()
             m_lastRx = rx;
             m_lastTx = tx;
             m_lastTime = currentTime;
-            m_trayIconNet->setIcon(ui->netGraph->renderTrayIcon(m_trayIconsSize));
+            // m_trayIconNet->setIcon(ui->netGraph->renderTrayIcon(m_trayIconsSize));
+            m_trayIconNet->setIcon(ui->netGraph->renderTrayPixmap(*m_networkHistory, colors_net, m_netScaleBytes, m_trayIconsSize));
         }
     }
 }

@@ -74,6 +74,7 @@ bool GraphWidget::paused() const
 
 void GraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
 {
+    return;
     //qint64 now = QDateTime::currentMSecsSinceEpoch() / m_updateIntervalNet;
     m_history.append({rxSpeed, txSpeed});
     // Calcoliamo lo spazio disponibile per adattare lo storico ai pixel correnti
@@ -493,7 +494,7 @@ void GraphWidget::paintEvent(QPaintEvent *)
         if (m_paused)
         {
             painter.save();
-            painter.setOpacity(0.4);
+            painter.setOpacity(0.5);
             QPixmap pausePixmap = QIcon::fromTheme("media-playback-pause").pixmap(32, 32);
             painter.drawPixmap(
                 graphRect.center().x() - pausePixmap.width() / 2,
@@ -533,6 +534,7 @@ qint64 GraphWidget::getMaxTx() const
 
 qint64 GraphWidget::getAvgRx() const
 {
+    // TODO change from m_history to m_sampleHistory
     if (m_history.isEmpty()) return 0;
     qint64 sum = 0;
     for (const auto &pt : m_history)
