@@ -699,7 +699,7 @@ void MainWindow::sampleCpu()
     QString sText = QString("CPU load: %1%") .arg(m_cpuHistory->latestValue(0));
     m_trayIconCPU->setToolTip(sText);
     m_cpuForm->setCurrentText(sText);
-    m_cpuForm->setTooltipText(sText);
+    //m_cpuForm->setTooltipText(sText);
     m_cpuForm->update();
 }
 
@@ -729,7 +729,7 @@ void MainWindow::sampleMemory()
         );
     m_trayIconRAM->setToolTip(sMemory);
     m_memForm->setCurrentText(sMemory);
-    m_memForm->setTooltipText(sMemory);
+    //m_memForm->setTooltipText(sMemory);
     m_memForm->update();
 }
 
@@ -854,7 +854,7 @@ void MainWindow::updateStats()
                 //m_trayIcon->showMessage(QString(""),QString("Down: %1\nUp: %2").arg(formatBytes(rxSpeed)).arg(formatBytes(txSpeed)),QSystemTrayIcon::Information,5000);
                 QString sNetTooltip = QString("Down: %1\nUp: %2") .arg(s_rxSpeed, s_txSpeed);
                 m_trayIconNet->setToolTip(sNetTooltip);
-                m_netForm->setTooltipText(sNetTooltip);
+                //m_netForm->setTooltipText(sNetTooltip);
                 m_netForm->setCurrentText(sNetTooltip);
             }
             if (isVisible())
@@ -1035,9 +1035,9 @@ void MainWindow::on_btnPause_clicked()
         //m_timer->stop();
         ui->btnPause->setText("Resume");
         ui->netGraph->setPaused(true);
-        // m_cpuForm->setPaused(true);
-        // m_netForm->setPaused(true);
-        // m_memForm->setPaused(true);
+        m_cpuForm->setPaused(true);
+        m_netForm->setPaused(true);
+        m_memForm->setPaused(true);
         m_actPause->setText("Resume");
         m_actPause->setChecked(true);
     }
@@ -1046,9 +1046,9 @@ void MainWindow::on_btnPause_clicked()
         //m_timer->start(2000);
         ui->btnPause->setText("Pause");
         ui->netGraph->setPaused(false);
-        // m_cpuForm->setPaused(false);
-        // m_netForm->setPaused(false);
-        // m_memForm->setPaused(false);
+        m_cpuForm->setPaused(false);
+        m_netForm->setPaused(false);
+        m_memForm->setPaused(false);
         m_actPause->setText("Pause");
         m_actPause->setChecked(false);
         // Importante: azzeriamo i contatori precedenti alla ripresa,

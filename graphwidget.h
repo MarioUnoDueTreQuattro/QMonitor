@@ -85,6 +85,7 @@ signals:
     void aboutRequested(); // custom signal
     void hideRequested(QWidget *form); // custom signal
     void pauseStateChanged(bool); // custom signal
+    void pauseRequested(bool); // custom signal
 
 };
 

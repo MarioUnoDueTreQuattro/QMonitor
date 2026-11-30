@@ -50,7 +50,8 @@ void GraphWidget::showContextMenu(const QPoint &pos)
     }
     else if (selected == actPause)
     {
-        setPaused(selected->isChecked());
+        //setPaused(selected->isChecked());
+        emit pauseRequested(selected->isChecked());
     }
     else if (selected == actSettings)
     {
@@ -128,7 +129,7 @@ void GraphWidget::setPaused(bool pausedState)
     // else m_actPause->setText("Resume");
     m_paused = pausedState;
     update();
-    emit pauseStateChanged(m_paused);
+    //emit pauseStateChanged(m_paused);
 }
 
 // QString NetGraphWidget::formatBytes(qint64 bytes) const

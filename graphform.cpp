@@ -28,6 +28,7 @@ GraphForm::GraphForm(const QString &name, QWidget *parent) :
     connect(ui->graphWidget, &GraphWidget::settingsRequested, this, &GraphForm::on_actionSettings_triggered);
     connect(ui->graphWidget, &GraphWidget::aboutRequested, this, &GraphForm::on_actionAbout_triggered);
     connect(ui->graphWidget, &GraphWidget::pauseStateChanged, this, &GraphForm::on_pauseChanged);
+    connect(ui->graphWidget, &GraphWidget::pauseRequested, this, &GraphForm::on_pauseChanged);
 }
 
 GraphForm::~GraphForm()
