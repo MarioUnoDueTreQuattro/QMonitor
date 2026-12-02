@@ -1,26 +1,22 @@
 #include "mainwindow.h"
-#include "utils.h"
-#include "ui_mainwindow.h"
-#include "settings_dialog.h"
 #include "about.h"
 #include "memoryreader.h"
+#include "settings_dialog.h"
+#include "ui_mainwindow.h"
+#include "utils.h"
+#include <QCloseEvent>
+#include <QFile>
 #include <QMenu>
 #include <QMessageBox>
-#include <QFile>
-#include <QTextStream>
 #include <QRegularExpression>
-#include <QCloseEvent>
+#include <QTextStream>
 #include <QWindow>
-#include <X11/Xlib.h>
 #include <X11/Xatom.h>
+#include <X11/Xlib.h>
 #include <cstring>
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
-    , m_iface("wlp2s0") // Puoi renderlo configurabile o passarlo da argomento
-    , m_lastRx(0)
-    , m_lastTx(0)
+    : QMainWindow(parent), ui(new Ui::MainWindow), m_iface("wlp2s0"), m_lastRx(0), m_lastTx(0)
 {
     ui->setupUi(this);
     setNetworkInterface(m_iface);
@@ -32,9 +28,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_memForm->setWindowFlags(Qt::Window);
     setWindowTitle("Network");
     // setWindowTitle(QString("QMonitor [%1]").arg(m_iface));
-    m_networkHistory = new SampleHistory(2, this);   // rx, tx (bytes/s)
-    m_cpuHistory = new SampleHistory(1, this);   // total load (%)
-    m_memoryHistory = new SampleHistory(3, this);   // ram, swap, zram (% of their total)
+    m_networkHistory = new SampleHistory(2, this); // rx, tx (bytes/s)
+    m_cpuHistory = new SampleHistory(1, this); // total load (%)
+    m_memoryHistory = new SampleHistory(3, this); // ram, swap, zram (% of their total)
     ui->netGraph->setSampleHistory(m_networkHistory);
     m_netForm->setSampleHistory(m_networkHistory);
     m_cpuForm->setSampleHistory(m_cpuHistory);
@@ -46,7 +42,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_cpuForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(m_memForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     settings = new QSettings();
-    // Timer di campionamento (1 secondo)
     m_MonitorNet = settings->value("MonitorNet", true).toBool();
     m_MonitorCPU = settings->value("MonitorCPU", true).toBool();
     m_MonitorMemory = settings->value("MonitorMemory", true).toBool();
@@ -77,6 +72,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->netGraph, &GraphWidget::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
     connect(ui->netGraph, &GraphWidget::hideRequested, this, &MainWindow::hide);
     connect(ui->netGraph, &GraphWidget::pauseStateChanged, this, &MainWindow::on_pauseChanged);
+    connect(ui->netGraph, &GraphWidget::pauseRequested, this, &MainWindow::on_btnPause_clicked);
     connect(m_netForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
     connect(m_cpuForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
     connect(m_memForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
@@ -86,53 +82,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_netForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
     connect(m_cpuForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
     connect(m_memForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
-    // m_trayIconNet = new QSystemTrayIcon(this);
-    // m_trayIconNet->setIcon(this->windowIcon());
-    // m_trayIconCPU = new QSystemTrayIcon(this);
-    // m_trayIconCPU->setIcon(this->windowIcon());
-    // m_trayIconRAM = new QSystemTrayIcon(this);
-    // m_trayIconRAM->setIcon(this->windowIcon());
-    // connect(m_trayIconNet, &QSystemTrayIcon::activated, this, &MainWindow::trayIconNetActivated);
-    // connect(m_trayIconCPU, &QSystemTrayIcon::activated, this, &MainWindow::trayIconNetActivated);
-    // connect(m_trayIconRAM, &QSystemTrayIcon::activated, this, &MainWindow::trayIconNetActivated);
-    // trayMenuNet = new QMenu(this);
-    // showHideAction = trayMenuNet->addAction("Hide/Show");
-    // showHideAction->setIcon(QIcon::fromTheme("password-show-on"));
-    // actPause = trayMenuNet->addAction(tr("Pause"));
-    // actPause->setIcon(QIcon::fromTheme("media-playback-pause"));
-    // actPause->setCheckable(true);
-    // actPause->setChecked(false);
-    // trayMenuNet->addSeparator();
-    // actSettings = trayMenuNet->addAction(tr("Settings..."));
-    // actSettings->setIcon(QIcon::fromTheme("configure"));
-    // actAbout = trayMenuNet->addAction(tr("About..."));
-    // actAbout->setIcon(QIcon::fromTheme("QMonitor").pixmap(32, 32));
-    // trayMenuNet->addSeparator();
-    // quitAction = trayMenuNet->addAction("Exit");
-    // quitAction->setIcon(QIcon::fromTheme("application-exit"));
-    // connect(actAbout, &QAction::triggered, this, &MainWindow::on_actionAbout_triggered);
-    // connect(actSettings,
-    // &QAction::triggered,
-    // this,
-    // &MainWindow::on_actionSettings_triggered);
-    // connect(showHideAction,
-    // &QAction::triggered,
-    // this,
-    // &MainWindow::toggleMainWindow);
-    // connect(actPause,
-    // &QAction::triggered,
-    // this,
-    // &MainWindow::on_btnPause_clicked);
-    // connect(quitAction,
-    // &QAction::triggered,
-    // this,
-    // &MainWindow::quitApplication);
-    // m_trayIconNet->setContextMenu(trayMenuNet);
-    // m_trayIconCPU->setContextMenu(trayMenuNet);
-    // m_trayIconRAM->setContextMenu(trayMenuNet);
-    // m_trayIconNet->show();
-    // m_trayIconCPU->show();
-    // m_trayIconRAM->show();
     createTrayIcons();
 }
 
@@ -142,7 +91,7 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::hideForm(QWidget * form)
+void MainWindow::hideForm(QWidget *form)
 {
     form->hide();
 }
@@ -245,25 +194,25 @@ void MainWindow::setNetworkInterface(const QString &interfaceName)
 
 void MainWindow::trayIconNetActivated(QSystemTrayIcon::ActivationReason reason)
 {
-    qDebug() << __PRETTY_FUNCTION__ ;
+    qDebug() << __PRETTY_FUNCTION__;
     if (reason == QSystemTrayIcon::Trigger) toggleNetWindow();
 }
 
 void MainWindow::trayIconCPUActivated(QSystemTrayIcon::ActivationReason reason)
 {
-    qDebug() << __PRETTY_FUNCTION__ ;
+    qDebug() << __PRETTY_FUNCTION__;
     if (reason == QSystemTrayIcon::Trigger) toggleCPUWindow();
 }
 
 void MainWindow::trayIconMemActivated(QSystemTrayIcon::ActivationReason reason)
 {
-    qDebug() << __PRETTY_FUNCTION__ ;
+    qDebug() << __PRETTY_FUNCTION__;
     if (reason == QSystemTrayIcon::Trigger) toggleMemWindow();
 }
 
 void MainWindow::toggleMainWindow()
 {
-    qDebug() << __PRETTY_FUNCTION__ ;
+    qDebug() << __PRETTY_FUNCTION__;
     if (isVisible())
     {
         hide();
@@ -280,7 +229,7 @@ void MainWindow::toggleMainWindow()
 
 void MainWindow::toggleCPUWindow()
 {
-    qDebug() << __PRETTY_FUNCTION__ ;
+    qDebug() << __PRETTY_FUNCTION__;
     const bool bTitle = settings->value("WindowHideTitlebar", false).toBool();
     const bool bAlwaysOnTop = settings->value("WindowAlwaysOnTop", false).toBool();
     const bool bHideInTaskbar = settings->value("WindowHideInTaskbar", false).toBool();
@@ -303,7 +252,7 @@ void MainWindow::toggleCPUWindow()
 
 void MainWindow::toggleNetWindow()
 {
-    qDebug() << __PRETTY_FUNCTION__ ;
+    qDebug() << __PRETTY_FUNCTION__;
     const bool bTitle = settings->value("WindowHideTitlebar", false).toBool();
     const bool bAlwaysOnTop = settings->value("WindowAlwaysOnTop", false).toBool();
     const bool bHideInTaskbar = settings->value("WindowHideInTaskbar", false).toBool();
@@ -326,7 +275,7 @@ void MainWindow::toggleNetWindow()
 
 void MainWindow::toggleMemWindow()
 {
-    qDebug() << __PRETTY_FUNCTION__ ;
+    qDebug() << __PRETTY_FUNCTION__;
     const bool bTitle = settings->value("WindowHideTitlebar", false).toBool();
     const bool bAlwaysOnTop = settings->value("WindowAlwaysOnTop", false).toBool();
     const bool bHideInTaskbar = settings->value("WindowHideInTaskbar", false).toBool();
@@ -385,16 +334,16 @@ void MainWindow::closeEvent(QCloseEvent *event)
 
 void MainWindow::moveEvent(QMoveEvent *event)
 {
-    //qDebug() << __PRETTY_FUNCTION__ << event->pos();
+    // qDebug() << __PRETTY_FUNCTION__ << event->pos();
     // Chiamiamo la funzione di base per garantire che l'evento venga gestito normalmente
     QMainWindow::moveEvent(event);
     settings->setValue("geometry", saveGeometry());
     settings->setValue("windowState", saveState());
     // 2. Chiama la funzione di salvataggio
-    //saveSettings();
+    // saveSettings();
     // (Opzionale) Puoi usare event->pos() per vedere la nuova posizione, ma
     // QWidget::pos() è più diretto dopo la chiamata alla base.
-    //qDebug() << "Window moved to: " << pos();
+    // qDebug() << "Window moved to: " << pos();
 }
 
 void MainWindow::mousePressEvent(QMouseEvent *event)
@@ -446,9 +395,7 @@ void MainWindow::showEvent(QShowEvent *event)
     QMainWindow::showEvent(event);
     // Delay the EWMH state enforcement slightly to ensure Openbox has fully mapped the window
     QTimer::singleShot(200, this, [this]()
-    {
-        updateX11SkipTaskbar();
-    });
+    { updateX11SkipTaskbar(); });
     // Ripristina la geometria della finestra
     restoreGeometry(settings->value("geometry").toByteArray());
     // Ripristina lo stato di barre degli strumenti e pannelli agganciati
@@ -556,7 +503,7 @@ void MainWindow::setWindowAlwaysOnTop(bool enabled)
     {
         show();
         raise();
-        //activateWindow();
+        // activateWindow();
     }
 }
 /*
@@ -693,13 +640,13 @@ void MainWindow::sampleCpu()
     if (graphIsPaused || !m_MonitorCPU) return;
     QVector<qint64> values;
     values << m_cpuReader.readLoadPercent();
-    m_cpuHistory->addSample(values);   // scale is fixed at 100
-    //qDebug() << __PRETTY_FUNCTION__ << values;
+    m_cpuHistory->addSample(values); // scale is fixed at 100
+    // qDebug() << __PRETTY_FUNCTION__ << values;
     m_trayIconCPU->setIcon(ui->netGraph->renderTrayPixmap(*m_cpuHistory, colors_cpu, 100, m_trayIconsSize));
-    QString sText = QString("CPU load: %1%") .arg(m_cpuHistory->latestValue(0));
+    QString sText = QString("CPU load: %1%").arg(m_cpuHistory->latestValue(0));
     m_trayIconCPU->setToolTip(sText);
     m_cpuForm->setCurrentText(sText);
-    //m_cpuForm->setTooltipText(sText);
+    // m_cpuForm->setTooltipText(sText);
     m_cpuForm->update();
 }
 
@@ -712,9 +659,9 @@ void MainWindow::sampleMemory()
     m_memoryScaleBytes = snapshot.maxTotalBytes;
     m_memForm->setMaxVal(m_memoryScaleBytes);
     QVector<qint64> values;
-    //values << snapshot.ramUsedBytes << snapshot.swapUsedBytes << snapshot.zramUsedBytes;
+    // values << snapshot.ramUsedBytes << snapshot.swapUsedBytes << snapshot.zramUsedBytes;
     values << snapshot.ramUsedBytes << snapshot.zramUsedBytes << snapshot.swapUsedBytes;
-    m_memoryHistory->addSample(values);   // emits historyChanged() after the scale is updated
+    m_memoryHistory->addSample(values); // emits historyChanged() after the scale is updated
     m_trayIconRAM->setIcon(ui->netGraph->renderTrayPixmap(*m_memoryHistory, colors_ram, m_memoryScaleBytes, m_trayIconsSize));
     /*
     QString sMemory = QString("RAM used: %1\n").arg(formatBytesToMB(m_memoryHistory->latestValue(0)));
@@ -725,11 +672,10 @@ void MainWindow::sampleMemory()
         .arg(
             formatBytesToMB(m_memoryHistory->latestValue(0)),
             formatBytesToMB(m_memoryHistory->latestValue(2)),
-            formatBytesToMB(m_memoryHistory->latestValue(1))
-        );
+            formatBytesToMB(m_memoryHistory->latestValue(1)));
     m_trayIconRAM->setToolTip(sMemory);
     m_memForm->setCurrentText(sMemory);
-    //m_memForm->setTooltipText(sMemory);
+    // m_memForm->setTooltipText(sMemory);
     m_memForm->update();
 }
 
@@ -781,7 +727,7 @@ void MainWindow::readColors()
     // set border and grid colors
     defaultColor = QColor(48, 48, 48, 255);
     defaultColor = QColor(settings->value("pushButtonColorBorder", defaultColor.name()).toString());
-    iAlplha = settings->value("BorderOpacity", 100).toInt();
+    iAlplha = settings->value("BorderOpacity", 75).toInt();
     iAlplha = qRound(iAlplha * 255.0 / 100.0);
     defaultColor.setAlpha(iAlplha);
     ui->netGraph->setBorderColor(defaultColor);
@@ -790,7 +736,7 @@ void MainWindow::readColors()
     m_memForm->setBorderColor(defaultColor);
     defaultColor = QColor(48, 48, 48, 255);
     defaultColor = QColor(settings->value("pushButtonColorGridLines", defaultColor.name()).toString());
-    iAlplha = settings->value("GridLinesOpacity", 100).toInt();
+    iAlplha = settings->value("GridLinesOpacity", 75).toInt();
     iAlplha = qRound(iAlplha * 255.0 / 100.0);
     defaultColor.setAlpha(iAlplha);
     ui->netGraph->setGridLinesColor(defaultColor);
@@ -808,7 +754,9 @@ void MainWindow::readColors()
     m_memForm->setLabelColor(defaultColor);
     // grid style
     const int rawValue = settings->value("GridLinesStyle", static_cast<int>(Qt::DotLine)).toInt();
-    const auto style = static_cast<Qt::PenStyle>(rawValue);
+    Qt::PenStyle style = Qt::DotLine;
+    if (rawValue >= static_cast<int>(Qt::SolidLine) && rawValue <= static_cast<int>(Qt::DashDotDotLine)) style = static_cast<Qt::PenStyle>(rawValue);
+    //const auto style = static_cast<Qt::PenStyle>(rawValue);
     ui->netGraph->setGridLinesStyle(style);
     m_cpuForm->setGridLinesStyle(style);
     m_netForm->setGridLinesStyle(style);
@@ -843,9 +791,9 @@ void MainWindow::updateStats()
             if (ui->netGraph)
             {
                 QVector<qint64> values;
-                //values << snapshot.ramUsedBytes << snapshot.swapUsedBytes << snapshot.zramUsedBytes;
+                // values << snapshot.ramUsedBytes << snapshot.swapUsedBytes << snapshot.zramUsedBytes;
                 values << rxSpeed << txSpeed;
-                m_networkHistory->addSample(values);   // emits historyChanged() after the scale is updated
+                m_networkHistory->addSample(values); // emits historyChanged() after the scale is updated
                 m_netScaleBytes = m_networkHistory->maxValueInLast(m_trayIconsSize, 0);
                 m_trayIconNet->setIcon(ui->netGraph->renderTrayPixmap(*m_networkHistory, colors_net, m_netScaleBytes, m_trayIconsSize));
                 ui->netGraph->addData(rxSpeed, txSpeed);
@@ -854,10 +802,10 @@ void MainWindow::updateStats()
                 ui->netGraph->update();
                 m_netForm->setMaxVal(maxValueNet);
                 m_netForm->update();
-                //m_trayIcon->showMessage(QString(""),QString("Down: %1\nUp: %2").arg(formatBytes(rxSpeed)).arg(formatBytes(txSpeed)),QSystemTrayIcon::Information,5000);
-                QString sNetTooltip = QString("Down: %1\nUp: %2") .arg(s_rxSpeed, s_txSpeed);
+                // m_trayIcon->showMessage(QString(""),QString("Down: %1\nUp: %2").arg(formatBytes(rxSpeed)).arg(formatBytes(txSpeed)),QSystemTrayIcon::Information,5000);
+                QString sNetTooltip = QString("Down: %1\nUp: %2").arg(s_rxSpeed, s_txSpeed);
                 m_trayIconNet->setToolTip(sNetTooltip);
-                //m_netForm->setTooltipText(sNetTooltip);
+                // m_netForm->setTooltipText(sNetTooltip);
                 m_netForm->setCurrentText(sNetTooltip);
             }
             if (isVisible())
@@ -886,7 +834,7 @@ void MainWindow::updateStats()
                     }
                 }
             }
-            //m_trayIconNet->setIcon(ui->netGraph->renderTrayIcon(m_trayIconsSize));
+            // m_trayIconNet->setIcon(ui->netGraph->renderTrayIcon(m_trayIconsSize));
         }
         else
         {
@@ -907,29 +855,29 @@ bool MainWindow::readNetDev(const QString &targetIface, qint64 &rxBytes, qint64 
         return false;
     const QByteArray content = file.readAll();
     file.close();
-    //const QByteArray key = targetIface.toLatin1() + ':';
+    // const QByteArray key = targetIface.toLatin1() + ':';
     int pos = 0;
-    //while ((pos = content.indexOf(key, pos)) >= 0)
+    // while ((pos = content.indexOf(key, pos)) >= 0)
     while ((pos = content.indexOf(m_netInterfaceKey, pos)) >= 0)
     {
         // Accept the match only at the start of the name:
         // "veth0:" must not match when looking for "eth0:"
         if (pos == 0 || content.at(pos - 1) == ' ' || content.at(pos - 1) == '\n')
             break;
-        //pos += key.size();
+        // pos += key.size();
         pos += m_netInterfaceKey.size();
     }
     if (pos < 0)
         return false;
     // Fields after the colon: 0 = rx bytes, 8 = tx bytes
-    //const char *cursor = content.constData() + pos + key.size();   // buffer is null-terminated
+    // const char *cursor = content.constData() + pos + key.size();   // buffer is null-terminated
     const char *cursor = content.constData() + pos + m_netInterfaceKey.size();
     char *end = nullptr;
     rxBytes = strtoll(cursor, &end, 10);
     if (end == cursor)
         return false;
     cursor = end;
-    for (int skipped = 0; skipped < 7; ++skipped)   // fields 1..7
+    for (int skipped = 0; skipped < 7; ++skipped) // fields 1..7
     {
         strtoll(cursor, &end, 10);
         if (end == cursor)
@@ -1026,8 +974,10 @@ QString MainWindow::formatBytesToMB(qint64 bytes)
 void MainWindow::on_pauseChanged()
 {
     qDebug() << __PRETTY_FUNCTION__;
-    if (ui->netGraph->paused() == false) m_actPause->setText("Pause");
-    else m_actPause->setText("Resume");
+    if (ui->netGraph->paused() == false)
+        m_actPause->setText("Pause");
+    else
+        m_actPause->setText("Resume");
 }
 
 void MainWindow::on_btnPause_clicked()
@@ -1036,7 +986,7 @@ void MainWindow::on_btnPause_clicked()
     if (ui->netGraph->paused() == false)
         // if (m_timer->isActive())
     {
-        //m_timer->stop();
+        // m_timer->stop();
         ui->btnPause->setText("Resume");
         ui->netGraph->setPaused(true);
         m_cpuForm->setPaused(true);
@@ -1047,7 +997,7 @@ void MainWindow::on_btnPause_clicked()
     }
     else
     {
-        //m_timer->start(2000);
+        // m_timer->start(2000);
         ui->btnPause->setText("Pause");
         ui->netGraph->setPaused(false);
         m_cpuForm->setPaused(false);
@@ -1070,6 +1020,7 @@ void MainWindow::on_btnReset_clicked()
     m_lastRx = 0;
     m_lastTx = 0;
 }
+
 void MainWindow::on_actionSettings_triggered()
 {
     SettingsDialog settingsDialog;
@@ -1105,8 +1056,13 @@ void MainWindow::setNetGraphSettings()
     defaultColor.setAlpha(iAlplha);
     ui->netGraph->setUploadColor(defaultColor);
     bool bDrawModeLines = settings->value("DrawModeLinesNet", true).toBool();
-    //if (bDrawModeLines) ui->netGraph->setDrawMode(0); else ui->netGraph->setDrawMode(1);
+    // if (bDrawModeLines) ui->netGraph->setDrawMode(0); else ui->netGraph->setDrawMode(1);
     ui->netGraph->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
+    m_netForm->graphWidget()->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
+    bDrawModeLines = settings->value("DrawModeLinesCPU", true).toBool();
+    m_cpuForm->graphWidget()->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
+    bDrawModeLines = settings->value("DrawModeLinesMem", true).toBool();
+    m_memForm->graphWidget()->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
     readColors();
 }
 
@@ -1143,9 +1099,18 @@ void MainWindow::settingsDialogAccepted()
     m_MonitorNet = settings->value("MonitorNet", true).toBool();
     m_MonitorCPU = settings->value("MonitorCPU", true).toBool();
     m_MonitorMemory = settings->value("MonitorMemory", true).toBool();
-    if (m_MonitorNet) m_trayIconNet->show(); else m_trayIconNet->hide();
-    if (m_MonitorCPU) m_trayIconCPU->show(); else m_trayIconCPU->hide();
-    if (m_MonitorMemory) m_trayIconRAM->show(); else m_trayIconRAM->hide();
+    if (m_MonitorNet)
+        m_trayIconNet->show();
+    else
+        m_trayIconNet->hide();
+    if (m_MonitorCPU)
+        m_trayIconCPU->show();
+    else
+        m_trayIconCPU->hide();
+    if (m_MonitorMemory)
+        m_trayIconRAM->show();
+    else
+        m_trayIconRAM->hide();
     if (!isAnyGraphEnabled())
     {
         QMessageBox messageBox(this);

@@ -267,8 +267,8 @@ void SettingsDialog::loadColors()
     ui->spinBoxRAMOpacity->setValue(settings->value("RAMOpacity", 100).toInt());
     ui->spinBoxSwapOpacity->setValue(settings->value("SwapOpacity", 100).toInt());
     ui->spinBoxZramOpacity->setValue(settings->value("ZRamOpacity", 100).toInt());
-    ui->spinBoxBorderOpacity->setValue(settings->value("BorderOpacity", 100).toInt());
-    ui->spinBoxGridLinesOpacity->setValue(settings->value("GridLinesOpacity", 100).toInt());
+    ui->spinBoxBorderOpacity->setValue(settings->value("BorderOpacity", 75).toInt());
+    ui->spinBoxGridLinesOpacity->setValue(settings->value("GridLinesOpacity", 75).toInt());
     ui->spinBoxLabelOpacity->setValue(settings->value("LabelOpacity", 100).toInt());
 
 }

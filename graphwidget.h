@@ -53,6 +53,8 @@ private:
         const QVector<QColor> &seriesColors, double maxValue);
     static void paintTrayBars(QPainter &painter, const QRect &graphRect, const SampleHistory &history, const QVector<QColor> &seriesColors, double maxValue);
     void drawSeriesLines(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, double stepX);
+    void drawSeriesLines2(QPainter &painter, const QRect &graphRect, const SampleHistory &history, const QVector<QColor> &seriesColors, double maxValue);
+
     struct DataPoint
     {
         qint64 rx;
@@ -63,6 +65,7 @@ private:
     QVector<QColor> m_colors;
     QVector<DataPoint> m_history;
     QVector<QLine> m_linesBuffer;
+    QVector<QPointF> m_pointsBuffer;
     int m_maxHistorySize; // Numero di campioni visibili (es. 60 secondi)
     qint64 m_maxVal;      // Valore massimo corrente sull'asse Y (in Byte/s)
     bool m_paused = false;
@@ -77,6 +80,10 @@ private:
     qint64 getTrayVisibleMax(int visibleSamples) const;
     int m_updateIntervalNet;
     int m_maxGridDivisions;
+    static constexpr int MarginLeft = 55;
+    static constexpr int MarginRight = 0;
+    static constexpr int MarginTop = 5;
+    static constexpr int MarginBottom = 0;
     static constexpr double BYTES_PER_MB = 1024.0 * 1024.0;   // 1 048 576.0
     static inline constexpr std::array<int, 10> kHumanDivisors100 = {1, 2, 4, 5, 8, 10, 20, 25, 40, 50};
     bool m_useHumanDivisions = true;

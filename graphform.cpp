@@ -93,7 +93,7 @@ GraphWidget *GraphForm::graphWidget() const
 
 void GraphForm::readSettings()
 {
-    qDebug() << __PRETTY_FUNCTION__ << this->objectName();
+    // qDebug() << __PRETTY_FUNCTION__ << this->objectName();
     // m_bShowAvgMax = settings->value("ShowAvgMaxNet", true).toBool();
     // ui->labelAvg->setVisible(m_bShowAvgMax);
     // ui->labelMax->setVisible(m_bShowAvgMax);

@@ -78,9 +78,9 @@ void GraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
     //qint64 now = QDateTime::currentMSecsSinceEpoch() / m_updateIntervalNet;
     m_history.append({rxSpeed, txSpeed});
     // Calcoliamo lo spazio disponibile per adattare lo storico ai pixel correnti
-    int marginLeft = 55;
-    int marginRight = 0;
-    int graphW = width() - marginLeft - marginRight;
+    // int marginLeft = 55;
+    // int marginRight = 0;
+    int graphW = width() - MarginLeft - MarginRight;
     // Se la larghezza è valida, tronchiamo lo storico in eccesso per mantenere 1 punto = 1 pixel
     if (graphW > 10)
     {
@@ -161,9 +161,9 @@ void GraphWidget::resizeEvent(QResizeEvent *event)
     QWidget::resizeEvent(event);
     // Quando la finestra viene ridimensionata, tronchiamo subito lo storico
     // se eccede la nuova larghezza disponibile
-    int marginLeft = 55;
-    int marginRight = 0;
-    int graphW = width() - marginLeft - marginRight;
+    // int marginLeft = 55;
+    // int marginRight = 0;
+    int graphW = width() - MarginLeft - MarginRight;
     if (graphW > 10 && m_history.size() > graphW)
     {
         m_history.remove(0, m_history.size() - graphW);
@@ -289,7 +289,7 @@ void GraphWidget::drawSeriesBars2(QPainter &painter, const QRect &graphRect,
     // qDebug() << "samplesToDraw:" << samplesToDraw;
     const int firstSample = history.sampleCount() - samplesToDraw;
     const int firstX = graphRect.right() - samplesToDraw + 1;
-    painter.setRenderHint(QPainter::Antialiasing, false);
+    //painter.setRenderHint(QPainter::Antialiasing, false);
     m_linesBuffer.reserve(samplesToDraw);
     for (int s = 0; s < history.seriesCount() && s < seriesColors.size(); ++s)
     {
@@ -312,6 +312,71 @@ void GraphWidget::drawSeriesBars2(QPainter &painter, const QRect &graphRect,
         painter.drawLines(m_linesBuffer);
     }
 }
+
+void GraphWidget::drawSeriesLines2(QPainter &painter, const QRect &graphRect,
+    const SampleHistory &history, const QVector<QColor> &seriesColors,
+    double maxValue)
+{
+    const int sampleCount = history.sampleCount();
+    // At least two samples are needed to draw a line (also avoids division by zero)
+    if (maxValue <= 0 || sampleCount < 2)
+        return;
+    const double left = graphRect.left();
+    const double bottom = graphRect.bottom();
+    const double top = graphRect.top();
+    // Spread the samples over the whole graph width, whatever their number
+    const double stepX = static_cast<double>(graphRect.width() - 1) / (sampleCount - 1);
+    //painter.setRenderHint(QPainter::Antialiasing, true);
+    for (int s = 0; s < history.seriesCount() && s < seriesColors.size(); ++s)
+    {
+        const QVector<qint64> &data = history.seriesData(s);
+        // m_pointsBuffer is a QVector<QPointF> member: clear() keeps its capacity
+        m_pointsBuffer.clear();
+        m_pointsBuffer.reserve(sampleCount);
+        for (int i = 0; i < sampleCount; ++i)
+        {
+            const double x = left + (i * stepX);
+            const double value = static_cast<double>(data[i]);
+            double y = bottom - (value / maxValue) * graphRect.height();
+            y = qBound(top, y, bottom);
+            m_pointsBuffer.append(QPointF(x, y));
+        }
+        painter.setPen(QPen(seriesColors.at(s), 1));
+        painter.drawPolyline(m_pointsBuffer.constData(), m_pointsBuffer.size());
+    }
+}
+
+/*
+void GraphWidget::drawSeriesLines2(QPainter &painter, const QRect &graphRect, const SampleHistory &history, const QVector<QColor> &seriesColors, double maxValue, double stepX)
+{
+    if (maxValue <= 0 || history.sampleCount() == 0)
+        return;
+    //const double bottom = graphRect.top() + graphRect.height();
+    const double bottom = graphRect.bottom(); // NON top + height
+    const double top = graphRect.top();
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    for (int s = 0; s < history.seriesCount() && s < seriesColors.size(); ++s)
+    {
+        QPainterPath path;
+        const QVector<qint64> &data = history.seriesData(s);
+        for (int i = 0; i < history.sampleCount(); ++i)
+        {
+            double x = graphRect.left() + (i * stepX);
+            const double val = data[i]; // FIX 0 + i
+            double y = bottom - (static_cast<double>(val) / m_maxVal) * graphRect.height();
+            // Keep the line inside the graph area
+            // y = qBound(static_cast<double>(graphRect.top()), y, bottom);
+            y = qBound(top, y, bottom); // ora il bound inferiore è corretto
+            if (i == 0)
+                path.moveTo(x, y);
+            else
+                path.lineTo(x, y);
+        }
+        painter.setPen(QPen(seriesColors.at(s), 1));
+        painter.drawPath(path);
+    }
+}
+*/
 
 qint64 GraphWidget::getTrayVisibleMax(int visibleSamples) const
 {
@@ -397,14 +462,14 @@ void GraphWidget::paintEvent(QPaintEvent *)
     painter.setRenderHint(QPainter::Antialiasing, false);
     int w = width();
     int h = height();
-    int marginLeft = 55;
-    int marginRight = 0;
-    int marginTop = 5;
-    int marginBottom = 0;
-    int graphX = marginLeft;
-    int graphY = marginTop;
-    int graphW = w - marginLeft - marginRight;
-    int graphH = h - marginTop - marginBottom;
+    // int marginLeft = 55;
+    // int marginRight = 0;
+    // int marginTop = 5;
+    // int marginBottom = 0;
+    int graphX = MarginLeft;
+    int graphY = MarginTop;
+    int graphW = w - MarginLeft - MarginRight;
+    int graphH = h - MarginTop - MarginBottom;
     if (graphW <= 50 || graphH <= 30) return;
     // Controllo di sicurezza sincronizzato per il ridimensionamento della finestra
     // if (m_history.size() > graphW)
@@ -460,7 +525,7 @@ void GraphWidget::paintEvent(QPaintEvent *)
         }
         // if (m_unitMode == static_cast<int>(UnitMode::UnitModeNet)) label = Utils::formatBytes(val) /*+ "/s"*/;
         // painter.setPen(m_labelPen);
-        /*if (i != hDivisions) */painter.drawText(QRect(5, y - 8, marginLeft - 10, 16), Qt::AlignRight | Qt::AlignVCenter, label);
+        /*if (i != hDivisions) */painter.drawText(QRect(5, y - 8, MarginLeft - 10, 16), Qt::AlignRight | Qt::AlignVCenter, label);
         //painter.setPen(m_gridPen);
     }
     // int vDivisions = 6;
@@ -476,20 +541,17 @@ void GraphWidget::paintEvent(QPaintEvent *)
     if (bDrawGraph)
     {
         QRect graphRect(graphX, graphY, graphW, graphH);
-        if (m_drawMode == DrawMode::DrawModeLines) painter.setRenderHint(QPainter::Antialiasing);
-        else painter.setRenderHint(QPainter::Antialiasing, false);
-        // if (m_drawMode == DrawMode::DrawModeBars)
-        if (true)
+        if (m_drawMode == DrawMode::DrawModeBars)
         {
+            painter.setRenderHint(QPainter::Antialiasing, false);
             // drawSeriesBars(painter, m_penRx, true, graphRect, false);
             // drawSeriesBars(painter, m_penTx, false, graphRect, false);
             drawSeriesBars2(painter, graphRect, *m_sampleHistory, m_colors, m_maxVal);
         }
         else
         {
-            double stepX = static_cast<double>(graphRect.width() - 1) / (m_history.size() - 1);
-            drawSeriesLines(painter, m_penRx, true, graphRect, stepX);
-            drawSeriesLines(painter, m_penTx, false, graphRect, stepX);
+            painter.setRenderHint(QPainter::Antialiasing);
+            drawSeriesLines2(painter, graphRect, *m_sampleHistory, m_colors, m_maxVal);
         }
         if (m_paused)
         {
@@ -504,6 +566,7 @@ void GraphWidget::paintEvent(QPaintEvent *)
         }
     }
     // Fase 1: linee della griglia orizzontale
+    painter.setRenderHint(QPainter::Antialiasing, false);
     painter.setPen(m_gridPen);
     for (int i = 1; i < hDivisions; ++i)   // parte da 1: la linea i=0 non si disegna
     {
