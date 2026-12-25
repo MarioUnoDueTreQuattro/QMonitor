@@ -99,6 +99,7 @@ MainWindow::~MainWindow()
 
 void MainWindow::setupConnections()
 {
+    // connect(qApp, SIGNAL(aboutToQuit()), this, SLOT(saveSettings()));
     connect(m_netForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(m_cpuForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(m_memForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
@@ -133,7 +134,6 @@ void MainWindow::setupConnections()
     connect(m_memForm->graphWidget(), &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
     connect(ui->memGraph, &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
 }
-
 
 void MainWindow::resizeSampleHistory(SampleHistory *sampleHistory, int iSize)
 {
@@ -203,6 +203,12 @@ void MainWindow::resizeSampleHistory(SampleHistory *sampleHistory, int iSize)
 void MainWindow::hideForm(QWidget *form)
 {
     form->hide();
+}
+
+void MainWindow::saveSettings()
+{
+    qDebug() << __PRETTY_FUNCTION__;
+    settings->setValue("graphSplitter", ui->graphSplitter->saveState());
 }
 
 bool MainWindow::isAnyGraphEnabled() const
@@ -427,6 +433,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
         }
         settings->setValue("MainWinVisible", isVisible());
         qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible" << isVisible();
+        settings->setValue("graphSplitter", ui->graphSplitter->saveState());
+        qDebug() << __PRETTY_FUNCTION__ << "graphSplitter->saveState()" << isVisible();
         settings->sync();
         event->accept();
         return;
@@ -440,6 +448,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
     qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible false";
     settings->setValue("windowState", saveState());
     settings->setValue("MainWinVisible", false);
+    settings->setValue("graphSplitter", ui->graphSplitter->saveState());
+    qDebug() << __PRETTY_FUNCTION__ << "graphSplitter->saveState()" << isVisible();
     settings->sync();
     hide();
     event->ignore();
@@ -558,6 +568,7 @@ void MainWindow::updateX11SkipTaskbar()
 
 void MainWindow::readSettings()
 {
+    ui->graphSplitter->restoreState(settings->value("graphSplitter").toByteArray());
     m_bShowAvgMax = settings->value("ShowAvgMaxNet", true).toBool();
     ui->labelAvg->setVisible(m_bShowAvgMax);
     ui->labelMax->setVisible(m_bShowAvgMax);

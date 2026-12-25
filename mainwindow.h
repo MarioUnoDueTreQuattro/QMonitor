@@ -30,6 +30,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override;
     void moveEvent(QMoveEvent *event) override;
 private slots:
+    void saveSettings();
     void readSettings();
     void updateStats();
     void pauseRequested();

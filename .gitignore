@@ -82,6 +82,7 @@ CMakeLists.txt.user*
 .uic/
 /*.bak
 /.kdev4/QMonitor.kdev4
+/Copia di mainwindow.ui
 /build*/
 /.qtcreator/
 
