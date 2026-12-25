@@ -170,6 +170,8 @@ void GraphWidget::resizeEvent(QResizeEvent *event)
     // {
     // m_history.remove(0, m_history.size() - graphW);
     // }
+    emit sampleHistoryResizeProposed(m_sampleHistory, graphW);
+    /*
     if (m_sampleHistory != nullptr)
     {
         // qDebug() << "graphW: " << graphW;
@@ -179,6 +181,13 @@ void GraphWidget::resizeEvent(QResizeEvent *event)
         // }
         m_sampleHistory->setMaxSamples(graphW);
     }
+    */
+}
+
+int GraphWidget::graphWidth()
+{
+    int graphW = width() - MarginLeft - MarginRight;
+    return graphW;
 }
 
 /*

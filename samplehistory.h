@@ -40,6 +40,9 @@ public:
     int minimumLevel() const;
     void setMinimumLevel(int newMinimumLevel);
 
+    QString historyName() const;
+    void setHistoryName(const QString &newHistoryName);
+
 signals:
     void historyChanged();   // emitted once per new sample, and after clear()
 
@@ -50,6 +53,7 @@ private:
 QVector< QVector<qint64> > m_series;
 int m_maxSamples;
 int m_minimumLevel;
+QString m_historyName;
 };
 
 #endif // SAMPLEHISTORY_H

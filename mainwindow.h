@@ -112,6 +112,8 @@ private:
     void setNetworkInterface(const QString &interfaceName);
     QByteArray m_netInterfaceKey;
     static constexpr double BYTES_PER_MB = 1024.0 * 1024.0;   // 1 048 576.0
+    void setupConnections();
+    void resizeSampleHistory(SampleHistory *sampleHistory, int iSize);
 };
 
 #endif // MAINWINDOW_H

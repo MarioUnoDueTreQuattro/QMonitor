@@ -43,6 +43,16 @@ void SampleHistory::trimToMaxSamples()
     }
 }
 
+QString SampleHistory::historyName() const
+{
+    return m_historyName;
+}
+
+void SampleHistory::setHistoryName(const QString &newHistoryName)
+{
+    m_historyName = newHistoryName;
+}
+
 int SampleHistory::minimumLevel() const
 {
     return m_minimumLevel;

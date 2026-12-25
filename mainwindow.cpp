@@ -35,6 +35,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_networkHistory = new SampleHistory(2, this); // rx, tx (bytes/s)
     m_cpuHistory = new SampleHistory(1, this); // total load (%)
     m_memoryHistory = new SampleHistory(3, this); // ram, swap, zram (% of their total)
+    m_networkHistory->setHistoryName("Net");
+    m_cpuHistory->setHistoryName("CPU");
+    m_memoryHistory->setHistoryName("Mem");
     ui->netGraph->setSampleHistory(m_networkHistory);
     ui->cpuGraph->setSampleHistory(m_cpuHistory);
     ui->memGraph->setSampleHistory(m_memoryHistory);
@@ -47,9 +50,6 @@ MainWindow::MainWindow(QWidget *parent)
     m_netForm->setUnit(GraphWidget::UnitMode::UnitModeNet);
     m_cpuForm->setUnit(GraphWidget::UnitMode::UnitModePercent);
     m_memForm->setUnit(GraphWidget::UnitMode::UnitModeMemory);
-    connect(m_netForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
-    connect(m_cpuForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
-    connect(m_memForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     settings = new QSettings();
     m_MonitorNet = settings->value("MonitorNet", true).toBool();
     m_MonitorCPU = settings->value("MonitorCPU", true).toBool();
@@ -87,6 +87,21 @@ MainWindow::MainWindow(QWidget *parent)
     ui->horizontalSpacer_2->changeSize(0, 0); // setVisible(false);
     ui->horizontalSpacer_4->changeSize(0, 0); // setVisible(false);
     ui->horizontalSpacer_7->changeSize(0, 0); // setVisible(false);
+    setupConnections();
+    createTrayIcons();
+}
+
+MainWindow::~MainWindow()
+{
+    delete settings;
+    delete ui;
+}
+
+void MainWindow::setupConnections()
+{
+    connect(m_netForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
+    connect(m_cpuForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
+    connect(m_memForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(ui->netGraph, &GraphWidget::settingsRequested, this, &MainWindow::settingsRequested);
     connect(ui->netGraph, &GraphWidget::aboutRequested, this, &MainWindow::aboutDialogRequested);
     connect(ui->netGraph, &GraphWidget::hideRequested, this, &MainWindow::hide);
@@ -102,22 +117,87 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->netGraph, &GraphWidget::pauseRequested, this, &MainWindow::pauseRequested);
     connect(ui->cpuGraph, &GraphWidget::pauseRequested, this, &MainWindow::pauseRequested);
     connect(ui->memGraph, &GraphWidget::pauseRequested, this, &MainWindow::pauseRequested);
+    connect(m_netForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
+    connect(m_cpuForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
+    connect(m_memForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
     connect(m_netForm, &GraphForm::settingsRequested, this, &MainWindow::settingsRequested);
     connect(m_cpuForm, &GraphForm::settingsRequested, this, &MainWindow::settingsRequested);
     connect(m_memForm, &GraphForm::settingsRequested, this, &MainWindow::settingsRequested);
     connect(m_netForm, &GraphForm::aboutRequested, this, &MainWindow::aboutDialogRequested);
     connect(m_cpuForm, &GraphForm::aboutRequested, this, &MainWindow::aboutDialogRequested);
     connect(m_memForm, &GraphForm::aboutRequested, this, &MainWindow::aboutDialogRequested);
-    connect(m_netForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
-    connect(m_cpuForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
-    connect(m_memForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
-    createTrayIcons();
+    connect(m_netForm->graphWidget(), &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
+    connect(ui->netGraph, &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
+    connect(m_cpuForm->graphWidget(), &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
+    connect(ui->cpuGraph, &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
+    connect(m_memForm->graphWidget(), &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
+    connect(ui->memGraph, &GraphWidget::sampleHistoryResizeProposed, this, &MainWindow::resizeSampleHistory);
 }
 
-MainWindow::~MainWindow()
+
+void MainWindow::resizeSampleHistory(SampleHistory *sampleHistory, int iSize)
 {
-    delete settings;
-    delete ui;
+    //qDebug() << sampleHistory->historyName() << iSize;
+    if (sampleHistory == nullptr)
+    {
+        return;
+    }
+    GraphWidget *mainGraph = nullptr;
+    GraphWidget *formGraph = nullptr;
+    QWidget *formWindow = nullptr;
+    if (sampleHistory == m_networkHistory)
+    {
+        mainGraph = ui->netGraph;
+        formWindow = m_netForm;
+        formGraph = (m_netForm != nullptr) ? m_netForm->graphWidget() : nullptr;
+    }
+    else if (sampleHistory == m_cpuHistory)
+    {
+        mainGraph = ui->cpuGraph;
+        formWindow = m_cpuForm;
+        formGraph = (m_cpuForm != nullptr) ? m_cpuForm->graphWidget() : nullptr;
+    }
+    else if (sampleHistory == m_memoryHistory)
+    {
+        mainGraph = ui->memGraph;
+        formWindow = m_memForm;
+        formGraph = (m_memForm != nullptr) ? m_memForm->graphWidget() : nullptr;
+    }
+    else
+    {
+        return;
+    }
+    int maxWidth = 0;
+    if (mainGraph != nullptr)
+    {
+        maxWidth = qMax(maxWidth, mainGraph->graphWidth());
+    }
+    if (formGraph != nullptr && (formWindow == nullptr || formWindow->isVisible()))
+    {
+        maxWidth = qMax(maxWidth, formGraph->graphWidth());
+    }
+    if (maxWidth > 0)
+    {
+        sampleHistory->setMaxSamples(maxWidth);
+    }
+    /*
+        QString sampleHistoryName = sampleHistory->historyName();
+        if (sampleHistoryName == "Net")
+        {
+            int iMaxGraphWidth = qMax(m_netForm->graphWidget()->graphWidth(), ui->netGraph->graphWidth());
+            m_networkHistory->setMaxSamples(iMaxGraphWidth);
+        }
+        else if (sampleHistoryName == "CPU")
+        {
+            int iMaxGraphWidth = qMax(m_cpuForm->graphWidget()->graphWidth(), ui->cpuGraph->graphWidth());
+            m_cpuHistory->setMaxSamples(iMaxGraphWidth);
+        }
+        else if (sampleHistoryName == "Mem")
+        {
+            int iMaxGraphWidth = qMax(m_memForm->graphWidget()->graphWidth(), ui->memGraph->graphWidth());
+            m_memoryHistory->setMaxSamples(iMaxGraphWidth);
+        }
+    */
 }
 
 void MainWindow::hideForm(QWidget *form)
@@ -347,7 +427,6 @@ void MainWindow::closeEvent(QCloseEvent *event)
         }
         settings->setValue("MainWinVisible", isVisible());
         qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible" << isVisible();
-
         settings->sync();
         event->accept();
         return;
@@ -1092,6 +1171,7 @@ void MainWindow::settingsRequested()
     settingsDialog.exec();
     return;
 }
+
 void MainWindow::setGraphsSettings()
 {
     ui->netGraph->setMaxGridDivisions(settings->value("MaxGridDivisionsNetwork", 4).toInt());

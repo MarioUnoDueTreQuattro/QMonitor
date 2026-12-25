@@ -15,6 +15,7 @@ public:
     enum class DrawMode { DrawModeLines, DrawModeBars };
     enum class UnitMode { UnitModeNet, UnitModePercent, UnitModeMemory };
     // void addData(qint64 rxSpeed, qint64 txSpeed);
+    int graphWidth();
     void resetGraph();
     void setPaused(bool);
     // void setDownloadColor(const QColor &newColor);
@@ -37,7 +38,6 @@ public:
     void setLabelColor(const QColor &newColor);
     void setMaxVal(qint64 newMaxVal);
     void setMaxGridDivisions(int newMaxGridDivisions);
-
     void updateToolTipLive(QWidget *widget, const QString &newText);
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -92,6 +92,7 @@ signals:
     void hideRequested(QWidget *form); // custom signal
     void pauseStateChanged(bool); // custom signal
     void pauseRequested(bool); // custom signal
+    void sampleHistoryResizeProposed(SampleHistory *, int);
 };
 
 #endif // GRAPHWIDGET_H
