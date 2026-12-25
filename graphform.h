@@ -59,7 +59,7 @@ private:
     void readSettings();
     void savePosition();
     void on_actionSettings_triggered();
-    void on_actionAbout_triggered();
+    void aboutDialogRequested();
     void on_pauseChanged(bool pauseState);
 signals:
     void settingsRequested(); // custom signal

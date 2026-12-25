@@ -19,6 +19,10 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow), m_iface("wlp2s0"), m_lastRx(0), m_lastTx(0)
 {
     ui->setupUi(this);
+    if (statusBar())
+    {
+        statusBar()->hide();
+    }
     setNetworkInterface(m_iface);
     m_netForm = new GraphForm("Network", this);
     m_cpuForm = new GraphForm("CPU", this);
@@ -32,9 +36,14 @@ MainWindow::MainWindow(QWidget *parent)
     m_cpuHistory = new SampleHistory(1, this); // total load (%)
     m_memoryHistory = new SampleHistory(3, this); // ram, swap, zram (% of their total)
     ui->netGraph->setSampleHistory(m_networkHistory);
+    ui->cpuGraph->setSampleHistory(m_cpuHistory);
+    ui->memGraph->setSampleHistory(m_memoryHistory);
     m_netForm->setSampleHistory(m_networkHistory);
     m_cpuForm->setSampleHistory(m_cpuHistory);
     m_memForm->setSampleHistory(m_memoryHistory);
+    ui->netGraph->setUnitMode(GraphWidget::UnitMode::UnitModeNet);
+    ui->cpuGraph->setUnitMode(GraphWidget::UnitMode::UnitModePercent);
+    ui->memGraph->setUnitMode(GraphWidget::UnitMode::UnitModeMemory);
     m_netForm->setUnit(GraphWidget::UnitMode::UnitModeNet);
     m_cpuForm->setUnit(GraphWidget::UnitMode::UnitModePercent);
     m_memForm->setUnit(GraphWidget::UnitMode::UnitModeMemory);
@@ -62,26 +71,46 @@ MainWindow::MainWindow(QWidget *parent)
     m_timerRAM->start(m_updateIntervalRAM);
     ui->labelAvg->setText("");
     ui->labelMax->setText("");
-    ui->labelSpeed->setText("");
-    ui->labelSpeed->setVisible(false);
+    ui->labelCurrent->setText("");
+    ui->labelCurrent->setVisible(true);
+    ui->labelAvg_2->setText("");
+    ui->labelMax_2->setText("");
+    ui->labelCurrent_2->setText("");
+    ui->labelCurrent_2->setVisible(true);
+    ui->labelAvg_3->setText("");
+    ui->labelMax_3->setText("");
+    ui->labelCurrent_3->setText("");
+    ui->labelCurrent_3->setVisible(true);
     readSettings();
-    ui->btnPause->setVisible(false);
-    ui->btnReset->setVisible(false);
+    // ui->btnPause->setVisible(false);
+    // ui->btnReset->setVisible(false);
     ui->horizontalSpacer_2->changeSize(0, 0); // setVisible(false);
-    connect(ui->netGraph, &GraphWidget::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
-    connect(ui->netGraph, &GraphWidget::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
+    ui->horizontalSpacer_4->changeSize(0, 0); // setVisible(false);
+    ui->horizontalSpacer_7->changeSize(0, 0); // setVisible(false);
+    connect(ui->netGraph, &GraphWidget::settingsRequested, this, &MainWindow::settingsRequested);
+    connect(ui->netGraph, &GraphWidget::aboutRequested, this, &MainWindow::aboutDialogRequested);
     connect(ui->netGraph, &GraphWidget::hideRequested, this, &MainWindow::hide);
     connect(ui->netGraph, &GraphWidget::pauseStateChanged, this, &MainWindow::on_pauseChanged);
-    connect(ui->netGraph, &GraphWidget::pauseRequested, this, &MainWindow::on_btnPause_clicked);
-    connect(m_netForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
-    connect(m_cpuForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
-    connect(m_memForm, &GraphForm::settingsRequested, this, &MainWindow::on_actionSettings_triggered);
-    connect(m_netForm, &GraphForm::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
-    connect(m_cpuForm, &GraphForm::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
-    connect(m_memForm, &GraphForm::aboutRequested, this, &MainWindow::on_actionAbout_triggered);
-    connect(m_netForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
-    connect(m_cpuForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
-    connect(m_memForm, &GraphForm::pauseStateChanged, this, &MainWindow::on_btnPause_clicked);
+    connect(ui->cpuGraph, &GraphWidget::settingsRequested, this, &MainWindow::settingsRequested);
+    connect(ui->cpuGraph, &GraphWidget::aboutRequested, this, &MainWindow::aboutDialogRequested);
+    connect(ui->cpuGraph, &GraphWidget::hideRequested, this, &MainWindow::hide);
+    connect(ui->cpuGraph, &GraphWidget::pauseStateChanged, this, &MainWindow::on_pauseChanged);
+    connect(ui->memGraph, &GraphWidget::settingsRequested, this, &MainWindow::settingsRequested);
+    connect(ui->memGraph, &GraphWidget::aboutRequested, this, &MainWindow::aboutDialogRequested);
+    connect(ui->memGraph, &GraphWidget::hideRequested, this, &MainWindow::hide);
+    connect(ui->memGraph, &GraphWidget::pauseStateChanged, this, &MainWindow::on_pauseChanged);
+    connect(ui->netGraph, &GraphWidget::pauseRequested, this, &MainWindow::pauseRequested);
+    connect(ui->cpuGraph, &GraphWidget::pauseRequested, this, &MainWindow::pauseRequested);
+    connect(ui->memGraph, &GraphWidget::pauseRequested, this, &MainWindow::pauseRequested);
+    connect(m_netForm, &GraphForm::settingsRequested, this, &MainWindow::settingsRequested);
+    connect(m_cpuForm, &GraphForm::settingsRequested, this, &MainWindow::settingsRequested);
+    connect(m_memForm, &GraphForm::settingsRequested, this, &MainWindow::settingsRequested);
+    connect(m_netForm, &GraphForm::aboutRequested, this, &MainWindow::aboutDialogRequested);
+    connect(m_cpuForm, &GraphForm::aboutRequested, this, &MainWindow::aboutDialogRequested);
+    connect(m_memForm, &GraphForm::aboutRequested, this, &MainWindow::aboutDialogRequested);
+    connect(m_netForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
+    connect(m_cpuForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
+    connect(m_memForm, &GraphForm::pauseStateChanged, this, &MainWindow::pauseRequested);
     createTrayIcons();
 }
 
@@ -128,9 +157,9 @@ void MainWindow::createTrayActions()
     connect(m_actToggleCPUWindow, &QAction::triggered, this, &MainWindow::toggleCPUWindow);
     connect(m_actToggleMemWindow, &QAction::triggered, this, &MainWindow::toggleMemWindow);
     connect(m_actToggleWindow, &QAction::triggered, this, &MainWindow::toggleMainWindow);
-    connect(m_actPause, &QAction::triggered, this, &MainWindow::on_btnPause_clicked);
-    connect(m_actSettings, &QAction::triggered, this, &MainWindow::on_actionSettings_triggered);
-    connect(m_actAbout, &QAction::triggered, this, &MainWindow::on_actionAbout_triggered);
+    connect(m_actPause, &QAction::triggered, this, &MainWindow::pauseRequested);
+    connect(m_actSettings, &QAction::triggered, this, &MainWindow::settingsRequested);
+    connect(m_actAbout, &QAction::triggered, this, &MainWindow::aboutDialogRequested);
     connect(m_actQuit, &QAction::triggered, this, &MainWindow::quitApplication);
 }
 
@@ -181,7 +210,7 @@ void MainWindow::createTrayIcons()
         messageBox.setInformativeText(tr("Select Network, CPU or Memory to continue."));
         messageBox.setStandardButtons(QMessageBox::Ok);
         messageBox.exec();
-        on_actionSettings_triggered();
+        settingsRequested();
     }
 }
 
@@ -314,8 +343,11 @@ void MainWindow::closeEvent(QCloseEvent *event)
         {
             settings->setValue("geometry", saveGeometry());
             settings->setValue("windowState", saveState());
+            qDebug() << __PRETTY_FUNCTION__ << "geometry";
         }
         settings->setValue("MainWinVisible", isVisible());
+        qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible" << isVisible();
+
         settings->sync();
         event->accept();
         return;
@@ -325,6 +357,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
     // QMainWindow::closeEvent(event);
     // event->accept();
     settings->setValue("geometry", saveGeometry());
+    qDebug() << __PRETTY_FUNCTION__ << "geometry";
+    qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible false";
     settings->setValue("windowState", saveState());
     settings->setValue("MainWinVisible", false);
     settings->sync();
@@ -339,6 +373,7 @@ void MainWindow::moveEvent(QMoveEvent *event)
     QMainWindow::moveEvent(event);
     settings->setValue("geometry", saveGeometry());
     settings->setValue("windowState", saveState());
+    qDebug() << __PRETTY_FUNCTION__ << "geometry";
     // 2. Chiama la funzione di salvataggio
     // saveSettings();
     // (Opzionale) Puoi usare event->pos() per vedere la nuova posizione, ma
@@ -447,6 +482,10 @@ void MainWindow::readSettings()
     m_bShowAvgMax = settings->value("ShowAvgMaxNet", true).toBool();
     ui->labelAvg->setVisible(m_bShowAvgMax);
     ui->labelMax->setVisible(m_bShowAvgMax);
+    ui->labelAvg_2->setVisible(m_bShowAvgMax);
+    ui->labelMax_2->setVisible(m_bShowAvgMax);
+    ui->labelAvg_3->setVisible(m_bShowAvgMax);
+    ui->labelMax_3->setVisible(m_bShowAvgMax);
     bool bIsVisible = settings->value("MainWinVisible", true).toBool();
     if (!bIsVisible)
     {
@@ -646,8 +685,10 @@ void MainWindow::sampleCpu()
     QString sText = QString("CPU load: %1%").arg(m_cpuHistory->latestValue(0));
     m_trayIconCPU->setToolTip(sText);
     m_cpuForm->setCurrentText(sText);
+    ui->labelCurrent_2->setText(sText);
     // m_cpuForm->setTooltipText(sText);
     m_cpuForm->update();
+    ui->cpuGraph->update();
 }
 
 void MainWindow::sampleMemory()
@@ -658,6 +699,7 @@ void MainWindow::sampleMemory()
     // Scale is stored as a member, read by the widget and by the tray renderer
     m_memoryScaleBytes = snapshot.maxTotalBytes;
     m_memForm->setMaxVal(m_memoryScaleBytes);
+    ui->memGraph->setMaxVal(m_memoryScaleBytes);
     QVector<qint64> values;
     // values << snapshot.ramUsedBytes << snapshot.swapUsedBytes << snapshot.zramUsedBytes;
     values << snapshot.ramUsedBytes << snapshot.zramUsedBytes << snapshot.swapUsedBytes;
@@ -675,8 +717,10 @@ void MainWindow::sampleMemory()
             formatBytesToMB(m_memoryHistory->latestValue(1)));
     m_trayIconRAM->setToolTip(sMemory);
     m_memForm->setCurrentText(sMemory);
+    ui->labelCurrent_3->setText(sMemory);
     // m_memForm->setTooltipText(sMemory);
     m_memForm->update();
+    ui->memGraph->update();
 }
 
 void MainWindow::readColors()
@@ -721,6 +765,8 @@ void MainWindow::readColors()
     defaultColor.setAlpha(iAlplha);
     colors_net.append(defaultColor);
     ui->netGraph->setColors(colors_net);
+    ui->cpuGraph->setColors(colors_cpu);
+    ui->memGraph->setColors(colors_ram);
     m_netForm->setColors(colors_net);
     m_cpuForm->setColors(colors_cpu);
     m_memForm->setColors(colors_ram);
@@ -731,6 +777,8 @@ void MainWindow::readColors()
     iAlplha = qRound(iAlplha * 255.0 / 100.0);
     defaultColor.setAlpha(iAlplha);
     ui->netGraph->setBorderColor(defaultColor);
+    ui->cpuGraph->setBorderColor(defaultColor);
+    ui->memGraph->setBorderColor(defaultColor);
     m_cpuForm->setBorderColor(defaultColor);
     m_netForm->setBorderColor(defaultColor);
     m_memForm->setBorderColor(defaultColor);
@@ -740,6 +788,8 @@ void MainWindow::readColors()
     iAlplha = qRound(iAlplha * 255.0 / 100.0);
     defaultColor.setAlpha(iAlplha);
     ui->netGraph->setGridLinesColor(defaultColor);
+    ui->cpuGraph->setGridLinesColor(defaultColor);
+    ui->memGraph->setGridLinesColor(defaultColor);
     m_cpuForm->setGridLinesColor(defaultColor);
     m_netForm->setGridLinesColor(defaultColor);
     m_memForm->setGridLinesColor(defaultColor);
@@ -749,6 +799,8 @@ void MainWindow::readColors()
     iAlplha = qRound(iAlplha * 255.0 / 100.0);
     defaultColor.setAlpha(iAlplha);
     ui->netGraph->setLabelColor(defaultColor);
+    ui->cpuGraph->setLabelColor(defaultColor);
+    ui->memGraph->setLabelColor(defaultColor);
     m_cpuForm->setLabelColor(defaultColor);
     m_netForm->setLabelColor(defaultColor);
     m_memForm->setLabelColor(defaultColor);
@@ -758,6 +810,8 @@ void MainWindow::readColors()
     if (rawValue >= static_cast<int>(Qt::SolidLine) && rawValue <= static_cast<int>(Qt::DashDotDotLine)) style = static_cast<Qt::PenStyle>(rawValue);
     //const auto style = static_cast<Qt::PenStyle>(rawValue);
     ui->netGraph->setGridLinesStyle(style);
+    ui->cpuGraph->setGridLinesStyle(style);
+    ui->memGraph->setGridLinesStyle(style);
     m_cpuForm->setGridLinesStyle(style);
     m_netForm->setGridLinesStyle(style);
     m_memForm->setGridLinesStyle(style);
@@ -796,7 +850,7 @@ void MainWindow::updateStats()
                 m_networkHistory->addSample(values); // emits historyChanged() after the scale is updated
                 m_netScaleBytes = m_networkHistory->maxValueInLast(m_trayIconsSize, 0);
                 m_trayIconNet->setIcon(ui->netGraph->renderTrayPixmap(*m_networkHistory, colors_net, m_netScaleBytes, m_trayIconsSize));
-                ui->netGraph->addData(rxSpeed, txSpeed);
+                //ui->netGraph->addData(rxSpeed, txSpeed);
                 const qint64 maxValueNet = qMax(m_networkHistory->maxValue(), 1024);
                 ui->netGraph->setMaxVal(maxValueNet);
                 ui->netGraph->update();
@@ -807,10 +861,11 @@ void MainWindow::updateStats()
                 m_trayIconNet->setToolTip(sNetTooltip);
                 // m_netForm->setTooltipText(sNetTooltip);
                 m_netForm->setCurrentText(sNetTooltip);
+                ui->labelCurrent->setText(sNetTooltip);
             }
             if (isVisible())
             {
-                if (ui->labelSpeed)
+                if (ui->labelCurrent && statusBar()->isVisible())
                 {
                     // ui->labelSpeed->setText(QString("DL: %1 | UL: %2")
                     // .arg(formatBytes(rxSpeed))
@@ -980,15 +1035,17 @@ void MainWindow::on_pauseChanged()
         m_actPause->setText("Resume");
 }
 
-void MainWindow::on_btnPause_clicked()
+void MainWindow::pauseRequested()
 {
     qDebug() << __PRETTY_FUNCTION__;
     if (ui->netGraph->paused() == false)
         // if (m_timer->isActive())
     {
         // m_timer->stop();
-        ui->btnPause->setText("Resume");
+        // ui->btnPause->setText("Resume");
         ui->netGraph->setPaused(true);
+        ui->cpuGraph->setPaused(true);
+        ui->memGraph->setPaused(true);
         m_cpuForm->setPaused(true);
         m_netForm->setPaused(true);
         m_memForm->setPaused(true);
@@ -998,8 +1055,10 @@ void MainWindow::on_btnPause_clicked()
     else
     {
         // m_timer->start(2000);
-        ui->btnPause->setText("Pause");
+        // ui->btnPause->setText("Pause");
         ui->netGraph->setPaused(false);
+        ui->cpuGraph->setPaused(false);
+        ui->memGraph->setPaused(false);
         m_cpuForm->setPaused(false);
         m_netForm->setPaused(false);
         m_memForm->setPaused(false);
@@ -1012,16 +1071,20 @@ void MainWindow::on_btnPause_clicked()
     }
 }
 
+/*
 void MainWindow::on_btnReset_clicked()
 {
     // Puliamo il grafico
     ui->netGraph->resetGraph();
+    ui->cpuGraph->resetGraph();
+    ui->memGraph->resetGraph();
     // Azzeriamo anche i contatori di rete per ripartire puliti con il prossimo delta
     m_lastRx = 0;
     m_lastTx = 0;
 }
+ */
 
-void MainWindow::on_actionSettings_triggered()
+void MainWindow::settingsRequested()
 {
     SettingsDialog settingsDialog;
     connect(&settingsDialog, SIGNAL(accepted()), this, SLOT(settingsDialogAccepted()));
@@ -1032,6 +1095,8 @@ void MainWindow::on_actionSettings_triggered()
 void MainWindow::setNetGraphSettings()
 {
     ui->netGraph->setMaxGridDivisions(settings->value("MaxGridDivisionsNetwork", 4).toInt());
+    ui->cpuGraph->setMaxGridDivisions(settings->value("MaxGridDivisionsCPU", 4).toInt());
+    ui->memGraph->setMaxGridDivisions(settings->value("MaxGridDivisionsMemory", 4).toInt());
     m_netForm->setMaxGridDivisions(settings->value("MaxGridDivisionsNetwork", 4).toInt());
     m_cpuForm->setMaxGridDivisions(settings->value("MaxGridDivisionsCPU", 4).toInt());
     m_memForm->setMaxGridDivisions(settings->value("MaxGridDivisionsMemory", 4).toInt());
@@ -1043,6 +1108,8 @@ void MainWindow::setNetGraphSettings()
     m_timerCPU->setInterval(m_updateIntervalCPU);
     m_timerRAM->setInterval(m_updateIntervalRAM);
     ui->netGraph->setUpdateIntervalNet(m_updateIntervalNet);
+    ui->cpuGraph->setUpdateIntervalNet(m_updateIntervalCPU);
+    ui->memGraph->setUpdateIntervalNet(m_updateIntervalRAM);
     QColor defaultColor = QColor(0, 192, 0, 255);
     defaultColor = QColor(settings->value("pushButtonColorDownload", defaultColor.name()).toString());
     int iAlplha = settings->value("DownloadOpacity", 100).toInt();
@@ -1060,8 +1127,10 @@ void MainWindow::setNetGraphSettings()
     ui->netGraph->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
     m_netForm->graphWidget()->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
     bDrawModeLines = settings->value("DrawModeLinesCPU", true).toBool();
+    ui->cpuGraph->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
     m_cpuForm->graphWidget()->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
     bDrawModeLines = settings->value("DrawModeLinesMem", true).toBool();
+    ui->memGraph->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
     m_memForm->graphWidget()->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
     readColors();
 }
@@ -1120,7 +1189,7 @@ void MainWindow::settingsDialogAccepted()
         messageBox.setInformativeText(tr("Select Network, CPU or Memory to continue."));
         messageBox.setStandardButtons(QMessageBox::Ok);
         messageBox.exec();
-        on_actionSettings_triggered();
+        settingsRequested();
     }
     QString savedDevice = settings->value("NetworkDevice", "wlp2s0").toString();
     m_iface = savedDevice;
@@ -1128,7 +1197,7 @@ void MainWindow::settingsDialogAccepted()
     setNetGraphSettings();
 }
 
-void MainWindow::on_actionAbout_triggered()
+void MainWindow::aboutDialogRequested()
 {
     AboutDialog aboutDlg(this);
     aboutDlg.exec();

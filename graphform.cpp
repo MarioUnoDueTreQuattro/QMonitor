@@ -26,7 +26,7 @@ GraphForm::GraphForm(const QString &name, QWidget *parent) :
     ui->labelAvg->setVisible(false);
     ui->labelMax->setVisible(false);
     connect(ui->graphWidget, &GraphWidget::settingsRequested, this, &GraphForm::on_actionSettings_triggered);
-    connect(ui->graphWidget, &GraphWidget::aboutRequested, this, &GraphForm::on_actionAbout_triggered);
+    connect(ui->graphWidget, &GraphWidget::aboutRequested, this, &GraphForm::aboutDialogRequested);
     connect(ui->graphWidget, &GraphWidget::pauseStateChanged, this, &GraphForm::on_pauseChanged);
     connect(ui->graphWidget, &GraphWidget::pauseRequested, this, &GraphForm::on_pauseChanged);
 }
@@ -43,9 +43,11 @@ void GraphForm::savePosition()
         if (isVisible())
         {
             settings->setValue("geometry" + this->windowTitle(), saveGeometry());
+            qDebug() << __PRETTY_FUNCTION__ << "geometry";
             //settings->setValue("windowState", saveState());
         }
         settings->setValue("WinVisible" + this->windowTitle(), isVisible());
+        qDebug() << __PRETTY_FUNCTION__ << "WinVisible" << isVisible();
         settings->sync();
     }
 }
@@ -55,7 +57,7 @@ void GraphForm::on_actionSettings_triggered()
     emit settingsRequested();
 }
 
-void GraphForm::on_actionAbout_triggered()
+void GraphForm::aboutDialogRequested()
 {
     emit aboutRequested();
 }
@@ -208,7 +210,7 @@ void GraphForm::setTooltipText(QString sText)
 
 void GraphForm::setPaused(bool pauseState)
 {
-ui->graphWidget->setPaused(pauseState);
+    ui->graphWidget->setPaused(pauseState);
 }
 
 void GraphForm::setMaxVal(qint64 newMaxVal)

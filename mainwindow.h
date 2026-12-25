@@ -32,11 +32,11 @@ protected:
 private slots:
     void readSettings();
     void updateStats();
-    void on_btnPause_clicked();
+    void pauseRequested();
     void on_pauseChanged();
-    void on_btnReset_clicked();
-    void on_actionSettings_triggered();
-    void on_actionAbout_triggered();
+    // void on_btnReset_clicked();
+    void settingsRequested();
+    void aboutDialogRequested();
     void settingsDialogAccepted();
     void trayIconNetActivated(QSystemTrayIcon::ActivationReason reason);
     void trayIconCPUActivated(QSystemTrayIcon::ActivationReason reason);
