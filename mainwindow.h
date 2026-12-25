@@ -88,7 +88,7 @@ private:
     int m_updateIntervalCPU;
     int m_updateIntervalRAM;
     int m_trayIconsSize;
-    void setNetGraphSettings();
+    void setGraphsSettings();
     bool m_bShowAvgMax;
     bool m_isQuitting = false;
     void setWindowFrameless(bool frameless);

@@ -14,14 +14,14 @@ public:
     explicit GraphWidget(QWidget *parent = nullptr);
     enum class DrawMode { DrawModeLines, DrawModeBars };
     enum class UnitMode { UnitModeNet, UnitModePercent, UnitModeMemory };
-    void addData(qint64 rxSpeed, qint64 txSpeed);
+    // void addData(qint64 rxSpeed, qint64 txSpeed);
     void resetGraph();
     void setPaused(bool);
-    void setDownloadColor(const QColor &newColor);
-    void setUploadColor(const QColor &newColor);
+    // void setDownloadColor(const QColor &newColor);
+    // void setUploadColor(const QColor &newColor);
     void setDrawMode(DrawMode newMode);
     void setUnitMode(UnitMode newMode);
-    QPixmap renderTrayIcon(int size);
+    // QPixmap renderTrayIcon(int size);
     QPixmap renderTrayPixmap(SampleHistory &history, QVector<QColor> &colors, double maxValue, int size);
     qint64 getMaxRx() const;
     qint64 getMaxTx() const;
@@ -47,23 +47,22 @@ private slots:
 private:
     DrawMode m_drawMode = DrawMode::DrawModeLines;
     UnitMode m_unitMode = UnitMode::UnitModeNet;
-    void drawSeriesBars(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, bool isTray);
+    // void drawSeriesBars(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, bool isTray);
     void drawSeriesBars2(QPainter &painter, const QRect &graphRect,
         const SampleHistory &history,
         const QVector<QColor> &seriesColors, double maxValue);
     static void paintTrayBars(QPainter &painter, const QRect &graphRect, const SampleHistory &history, const QVector<QColor> &seriesColors, double maxValue);
-    void drawSeriesLines(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, double stepX);
+    // void drawSeriesLines(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, double stepX);
     void drawSeriesLines2(QPainter &painter, const QRect &graphRect, const SampleHistory &history, const QVector<QColor> &seriesColors, double maxValue);
-
-    struct DataPoint
-    {
-        qint64 rx;
-        qint64 tx;
-        //qint64 timestamp;
-    };
+    // struct DataPoint
+    // {
+    // qint64 rx;
+    // qint64 tx;
+    //     //qint64 timestamp;
+    // };
     SampleHistory *m_sampleHistory;
     QVector<QColor> m_colors;
-    QVector<DataPoint> m_history;
+    // QVector<DataPoint> m_history;
     QVector<QLine> m_linesBuffer;
     QVector<QPointF> m_pointsBuffer;
     int m_maxHistorySize; // Numero di campioni visibili (es. 60 secondi)
@@ -77,7 +76,7 @@ private:
     QPen m_gridPen{QColor(48, 48, 48), 1, Qt::DotLine/*DashLine*/};
     QPen m_borderPen{QColor(48, 48, 48)};
     QPen m_labelPen{QColor(160, 160, 160)};
-    qint64 getTrayVisibleMax(int visibleSamples) const;
+    // qint64 getTrayVisibleMax(int visibleSamples) const;
     int m_updateIntervalNet;
     int m_maxGridDivisions;
     static constexpr int MarginLeft = 55;
@@ -93,7 +92,6 @@ signals:
     void hideRequested(QWidget *form); // custom signal
     void pauseStateChanged(bool); // custom signal
     void pauseRequested(bool); // custom signal
-
 };
 
 #endif // GRAPHWIDGET_H

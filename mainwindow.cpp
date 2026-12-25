@@ -502,7 +502,7 @@ void MainWindow::readSettings()
     QString savedDevice = settings->value("NetworkDevice", "wlp2s0").toString();
     m_iface = savedDevice;
     setNetworkInterface(m_iface);
-    setNetGraphSettings();
+    setGraphsSettings();
     // Ripristina la geometria della finestra
     restoreGeometry(settings->value("geometry").toByteArray());
     // Ripristina lo stato di barre degli strumenti e pannelli agganciati
@@ -1092,7 +1092,7 @@ void MainWindow::settingsRequested()
     settingsDialog.exec();
     return;
 }
-void MainWindow::setNetGraphSettings()
+void MainWindow::setGraphsSettings()
 {
     ui->netGraph->setMaxGridDivisions(settings->value("MaxGridDivisionsNetwork", 4).toInt());
     ui->cpuGraph->setMaxGridDivisions(settings->value("MaxGridDivisionsCPU", 4).toInt());
@@ -1110,6 +1110,7 @@ void MainWindow::setNetGraphSettings()
     ui->netGraph->setUpdateIntervalNet(m_updateIntervalNet);
     ui->cpuGraph->setUpdateIntervalNet(m_updateIntervalCPU);
     ui->memGraph->setUpdateIntervalNet(m_updateIntervalRAM);
+    /*
     QColor defaultColor = QColor(0, 192, 0, 255);
     defaultColor = QColor(settings->value("pushButtonColorDownload", defaultColor.name()).toString());
     int iAlplha = settings->value("DownloadOpacity", 100).toInt();
@@ -1122,6 +1123,7 @@ void MainWindow::setNetGraphSettings()
     iAlplha = qRound(iAlplha * 255.0 / 100.0);
     defaultColor.setAlpha(iAlplha);
     ui->netGraph->setUploadColor(defaultColor);
+    */
     bool bDrawModeLines = settings->value("DrawModeLinesNet", true).toBool();
     // if (bDrawModeLines) ui->netGraph->setDrawMode(0); else ui->netGraph->setDrawMode(1);
     ui->netGraph->setDrawMode(bDrawModeLines ? GraphWidget::DrawMode::DrawModeLines : GraphWidget::DrawMode::DrawModeBars);
@@ -1194,7 +1196,7 @@ void MainWindow::settingsDialogAccepted()
     QString savedDevice = settings->value("NetworkDevice", "wlp2s0").toString();
     m_iface = savedDevice;
     setNetworkInterface(m_iface);
-    setNetGraphSettings();
+    setGraphsSettings();
 }
 
 void MainWindow::aboutDialogRequested()

@@ -72,6 +72,7 @@ bool GraphWidget::paused() const
     return m_paused;
 }
 
+/*
 void GraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
 {
     return;
@@ -99,11 +100,12 @@ void GraphWidget::addData(qint64 rxSpeed, qint64 txSpeed)
     //m_maxVal = static_cast<qint64>(m_maxVal * 1.05);
     update();
 }
+*/
 
 void GraphWidget::resetGraph()
 {
     m_sampleHistory->clear();
-    m_history.clear();
+    // m_history.clear();
     switch (m_unitMode)
     {
         case UnitMode::UnitModeNet:
@@ -164,10 +166,10 @@ void GraphWidget::resizeEvent(QResizeEvent *event)
     // int marginLeft = 55;
     // int marginRight = 0;
     int graphW = width() - MarginLeft - MarginRight;
-    if (graphW > 10 && m_history.size() > graphW)
-    {
-        m_history.remove(0, m_history.size() - graphW);
-    }
+    // if (graphW > 10 && m_history.size() > graphW)
+    // {
+    // m_history.remove(0, m_history.size() - graphW);
+    // }
     if (m_sampleHistory != nullptr)
     {
         // qDebug() << "graphW: " << graphW;
@@ -179,6 +181,7 @@ void GraphWidget::resizeEvent(QResizeEvent *event)
     }
 }
 
+/*
 void GraphWidget::drawSeriesLines(QPainter &painter, const QPen &pen, bool useRx,
     const QRect &graphRect, double stepX)
 {
@@ -201,17 +204,15 @@ void GraphWidget::drawSeriesLines(QPainter &painter, const QPen &pen, bool useRx
         else
             path.lineTo(x, y);
     }
-    /*
-        painter.save();
-        painter.setClipRect(graphRect);   // <-- taglia lo sbordamento della penna 1.5
-        painter.setPen(pen);
-        painter.drawPath(path);
-        painter.restore();
-
-        */
-    painter.setPen(pen);
-    painter.drawPath(path);
+        // painter.save();
+        // painter.setClipRect(graphRect);   // <-- taglia lo sbordamento della penna 1.5
+        // painter.setPen(pen);
+        // painter.drawPath(path);
+        // painter.restore();
+painter.setPen(pen);
+painter.drawPath(path);
 }
+*/
 
 void GraphWidget::setMaxVal(qint64 newMaxVal)
 {
@@ -248,6 +249,7 @@ void GraphWidget::setSampleHistory(SampleHistory *history)
     m_sampleHistory = history;
 }
 
+/*
 void GraphWidget::drawSeriesBars(QPainter &painter, const QPen &pen, bool useRx, const QRect &graphRect, bool isTray)
 {
     if (m_maxVal <= 0 || m_history.isEmpty())
@@ -276,6 +278,7 @@ void GraphWidget::drawSeriesBars(QPainter &painter, const QPen &pen, bool useRx,
     painter.setPen(pen);
     painter.drawLines(lines);
 }
+*/
 
 void GraphWidget::drawSeriesBars2(QPainter &painter, const QRect &graphRect,
     const SampleHistory &history,
@@ -378,6 +381,7 @@ void GraphWidget::drawSeriesLines2(QPainter &painter, const QRect &graphRect, co
 }
 */
 
+/*
 qint64 GraphWidget::getTrayVisibleMax(int visibleSamples) const
 {
     qint64 maxVal = 1;
@@ -391,12 +395,14 @@ qint64 GraphWidget::getTrayVisibleMax(int visibleSamples) const
     }
     return maxVal;
 }
+*/
 
 void GraphWidget::setMaxGridDivisions(int newMaxGridDivisions)
 {
     m_maxGridDivisions = newMaxGridDivisions;
 }
 
+/*
 QPixmap GraphWidget::renderTrayIcon(int size)
 {
     QPixmap pixmap(size, size);
@@ -411,6 +417,7 @@ QPixmap GraphWidget::renderTrayIcon(int size)
     }
     return pixmap;
 }
+*/
 
 QPixmap GraphWidget::renderTrayPixmap(SampleHistory &history,
     QVector<QColor> &colors, double maxValue, int size)
@@ -535,7 +542,7 @@ void GraphWidget::paintEvent(QPaintEvent *)
     // painter.drawLine(x, graphY, x, graphY + graphH);
     // }
     bool bDrawGraph = true;
-    if (m_history.size() < 2 && m_sampleHistory->sampleCount() < 2) bDrawGraph = false;
+    if (/*m_history.size() < 2 && */ m_sampleHistory->sampleCount() < 2) bDrawGraph = false;
     // Ora stepX è esattamente (o vicinissimo a) 1.0 pixel per ogni campione!
     //double stepX = static_cast<double>(graphW) / (m_history.size() - 1);
     if (bDrawGraph)
@@ -683,6 +690,7 @@ void GraphWidget::setUnitMode(UnitMode newMode)
     update();
 }
 
+/*
 void GraphWidget::setDownloadColor(const QColor &newColor)
 {
     if (!newColor.isValid() || newColor == m_penRx.color())
@@ -698,6 +706,7 @@ void GraphWidget::setUploadColor(const QColor &newColor)
     m_penTx.setColor(newColor);
     update();   // schedule a repaint
 }
+*/
 
 void GraphWidget::updateToolTipLive(QWidget *widget, const QString &newText)
 {
