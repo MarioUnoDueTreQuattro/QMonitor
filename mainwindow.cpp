@@ -13,16 +13,53 @@
 #include <QWindow>
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
+#include <QPainterPath>
 #include <cstring>
+
+namespace
+{
+constexpr QLatin1String kGeometry("Geometry/MainWindow");
+constexpr QLatin1String kWindowState("Geometry/windowState");
+constexpr QLatin1String kGraphSplitter("Geometry/graphSplitter");
+}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow), m_iface("wlp2s0"), m_lastRx(0), m_lastTx(0)
 {
     ui->setupUi(this);
-    if (statusBar())
+    // if (statusBar())
+    // {
+    // statusBar()->hide();
+    // }
+    if (QStatusBar *oldStatus = findChild<QStatusBar *>(QString(), Qt::FindDirectChildrenOnly))
     {
-        statusBar()->hide();
+        qDebug() << "Deleting statusBar";
+        setStatusBar(nullptr);
+        oldStatus->deleteLater();
     }
+    if (QMenuBar *oldBar = findChild<QMenuBar * >(QString(), Qt::FindDirectChildrenOnly))
+    {
+        qDebug() << "Deleting menubar";
+        // QMenuBar *oldBar = menuBar();
+        setMenuBar(nullptr);
+        // Se vuoi liberare la memoria e distruggerla definitivamente:
+        //delete oldBar;
+        // oppure, più sicuro in Qt durante gli eventi:
+        oldBar->deleteLater();
+    }
+    // setStyleSheet("QMainWindow { border: 0px; background: palette(window); }");
+    // setAttribute(Qt::WA_TranslucentBackground);
+    // setStyleSheet(R"(
+    // QMainWindow {
+    // background: palette(window);
+    // border: 0px;
+    // }
+    // QWidget#centralwidget {
+    // background-color: palette(window);
+    // border-radius: 12px;
+    // border: 0px solid palette(mid); /* opzionale: un bordino sottile per staccare dallo sfondo */
+    // }
+    // )");
     setNetworkInterface(m_iface);
     m_netForm = new GraphForm("Network", this);
     m_cpuForm = new GraphForm("CPU", this);
@@ -89,6 +126,10 @@ MainWindow::MainWindow(QWidget *parent)
     ui->horizontalSpacer_7->changeSize(0, 0); // setVisible(false);
     setupConnections();
     createTrayIcons();
+    m_saveGeometryTimer = new QTimer(this);
+    m_saveGeometryTimer->setSingleShot(true);
+    m_saveGeometryTimer->setInterval(200);
+    connect(m_saveGeometryTimer, &QTimer::timeout, this, &MainWindow::saveWindowGeometry);
 }
 
 MainWindow::~MainWindow()
@@ -99,7 +140,7 @@ MainWindow::~MainWindow()
 
 void MainWindow::setupConnections()
 {
-    // connect(qApp, SIGNAL(aboutToQuit()), this, SLOT(saveSettings()));
+    //connect(qApp, SIGNAL(aboutToQuit()), this, SLOT(saveSettings()));
     connect(m_netForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(m_cpuForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
     connect(m_memForm->graphWidget(), &GraphWidget::hideRequested, this, &MainWindow::hideForm);
@@ -208,7 +249,7 @@ void MainWindow::hideForm(QWidget *form)
 void MainWindow::saveSettings()
 {
     qDebug() << __PRETTY_FUNCTION__;
-    settings->setValue("graphSplitter", ui->graphSplitter->saveState());
+    settings->setValue(kGraphSplitter, ui->graphSplitter->saveState());
 }
 
 bool MainWindow::isAnyGraphEnabled() const
@@ -423,19 +464,10 @@ void MainWindow::quitApplication()
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
+    if (m_saveGeometryTimer) m_saveGeometryTimer->stop();
     if (m_isQuitting)
     {
-        if (isVisible())
-        {
-            settings->setValue("geometry", saveGeometry());
-            settings->setValue("windowState", saveState());
-            qDebug() << __PRETTY_FUNCTION__ << "geometry";
-        }
-        settings->setValue("MainWinVisible", isVisible());
-        qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible" << isVisible();
-        settings->setValue("graphSplitter", ui->graphSplitter->saveState());
-        qDebug() << __PRETTY_FUNCTION__ << "graphSplitter->saveState()" << isVisible();
-        settings->sync();
+        if (isVisible()) saveWindowGeometry();
         event->accept();
         return;
     }
@@ -443,31 +475,67 @@ void MainWindow::closeEvent(QCloseEvent *event)
     // m_trayIcon->hide();
     // QMainWindow::closeEvent(event);
     // event->accept();
-    settings->setValue("geometry", saveGeometry());
-    qDebug() << __PRETTY_FUNCTION__ << "geometry";
-    qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible false";
-    settings->setValue("windowState", saveState());
-    settings->setValue("MainWinVisible", false);
-    settings->setValue("graphSplitter", ui->graphSplitter->saveState());
-    qDebug() << __PRETTY_FUNCTION__ << "graphSplitter->saveState()" << isVisible();
-    settings->sync();
     hide();
+    if (m_saveGeometryTimer)
+    {
+        m_saveGeometryTimer->start();
+    }
     event->ignore();
 }
 
 void MainWindow::moveEvent(QMoveEvent *event)
 {
-    // qDebug() << __PRETTY_FUNCTION__ << event->pos();
-    // Chiamiamo la funzione di base per garantire che l'evento venga gestito normalmente
+    qDebug() << __PRETTY_FUNCTION__ << event->pos();
     QMainWindow::moveEvent(event);
-    settings->setValue("geometry", saveGeometry());
-    settings->setValue("windowState", saveState());
-    qDebug() << __PRETTY_FUNCTION__ << "geometry";
+    if (m_saveGeometryTimer)
+    {
+        m_saveGeometryTimer->start();
+    }
     // 2. Chiama la funzione di salvataggio
     // saveSettings();
     // (Opzionale) Puoi usare event->pos() per vedere la nuova posizione, ma
     // QWidget::pos() è più diretto dopo la chiamata alla base.
     // qDebug() << "Window moved to: " << pos();
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    qDebug() << __PRETTY_FUNCTION__ << event->size();
+    if (windowFlags() & Qt::FramelessWindowHint)
+    {
+        QPainterPath path;
+        path.addRoundedRect(rect(), 12.0, 12.0);
+        setMask(path.toFillPolygon().toPolygon());
+    }
+    else
+    {
+        clearMask();
+    }
+    if (m_saveGeometryTimer)
+    {
+        m_saveGeometryTimer->start();
+    }
+}
+
+void MainWindow::saveWindowGeometry()
+{
+    if (m_hasBeenShown)
+    {
+        if (isVisible())
+        {
+            qDebug() << __PRETTY_FUNCTION__ << "-> SAVING";
+            settings->setValue(kGeometry, saveGeometry());
+            settings->setValue(kWindowState, saveState());
+            qDebug() << __PRETTY_FUNCTION__ << kGeometry;
+            qDebug() << this->pos();
+        }
+        settings->setValue("MainWinVisible", isVisible());
+        qDebug() << __PRETTY_FUNCTION__ << "MainWinVisible" << isVisible();
+        settings->setValue(kGraphSplitter, ui->graphSplitter->saveState());
+        qDebug() << __PRETTY_FUNCTION__ << "graphSplitter->saveState()" << isVisible();
+        settings->sync();
+    }
 }
 
 void MainWindow::mousePressEvent(QMouseEvent *event)
@@ -516,14 +584,19 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)
 
 void MainWindow::showEvent(QShowEvent *event)
 {
+    qDebug() << __PRETTY_FUNCTION__;
     QMainWindow::showEvent(event);
     // Delay the EWMH state enforcement slightly to ensure Openbox has fully mapped the window
+    if (!m_hasBeenShown)
+    {
+        m_hasBeenShown = true;
+        // Ripristina la geometria della finestra
+        restoreGeometry(settings->value(kGeometry).toByteArray());
+        // Ripristina lo stato di barre degli strumenti e pannelli agganciati
+        restoreState(settings->value(kWindowState).toByteArray());
+    }
     QTimer::singleShot(200, this, [this]()
     { updateX11SkipTaskbar(); });
-    // Ripristina la geometria della finestra
-    restoreGeometry(settings->value("geometry").toByteArray());
-    // Ripristina lo stato di barre degli strumenti e pannelli agganciati
-    restoreState(settings->value("windowState").toByteArray());
 }
 
 void MainWindow::updateX11SkipTaskbar()
@@ -568,7 +641,8 @@ void MainWindow::updateX11SkipTaskbar()
 
 void MainWindow::readSettings()
 {
-    ui->graphSplitter->restoreState(settings->value("graphSplitter").toByteArray());
+    qDebug() << __PRETTY_FUNCTION__;
+    ui->graphSplitter->restoreState(settings->value(kGraphSplitter).toByteArray());
     m_bShowAvgMax = settings->value("ShowAvgMaxNet", true).toBool();
     ui->labelAvg->setVisible(m_bShowAvgMax);
     ui->labelMax->setVisible(m_bShowAvgMax);
@@ -594,9 +668,9 @@ void MainWindow::readSettings()
     setNetworkInterface(m_iface);
     setGraphsSettings();
     // Ripristina la geometria della finestra
-    restoreGeometry(settings->value("geometry").toByteArray());
+    //restoreGeometry(settings->value(kGeometry).toByteArray());
     // Ripristina lo stato di barre degli strumenti e pannelli agganciati
-    restoreState(settings->value("windowState").toByteArray());
+    //restoreState(settings->value(kWindowState).toByteArray());
 }
 
 bool MainWindow::isWindowAlwaysOnTop() const
@@ -702,6 +776,12 @@ void MainWindow::setWindowFrameless(bool frameless)
 {
     const bool bVisible = isVisible();
     Qt::WindowFlags flags = windowFlags();
+    setAttribute(Qt::WA_TranslucentBackground, false);
+    // Colore di sfondo del tema reso opaco al 100% (evita la doppia trasparenza)
+    //QColor bgColor = palette().color(QPalette::Window);
+    // QColor bgColor = QColor("black");
+    // bgColor.setAlpha(255);
+    // const QString bgHex = bgColor.name(QColor::HexRgb);
     if (frameless)
     {
         flags |= Qt::FramelessWindowHint;
@@ -715,7 +795,19 @@ void MainWindow::setWindowFrameless(bool frameless)
         // Qt::WindowMinMaxButtonsHint |
         // Qt::WindowCloseButtonHint;
     }
+    setStyleSheet("QMainWindow { border: 0px; background: palette(window); }");
     setWindowFlags(flags);
+    // Applica o rimuove subito la maschera arrotondata
+    if (frameless)
+    {
+        QPainterPath path;
+        path.addRoundedRect(rect(), 12.0, 12.0);
+        setMask(path.toFillPolygon().toPolygon());
+    }
+    else
+    {
+        clearMask();
+    }
     if (bVisible)
     {
         show();
@@ -955,14 +1047,14 @@ void MainWindow::updateStats()
             }
             if (isVisible())
             {
-                if (ui->labelCurrent && statusBar()->isVisible())
+                /*if (ui->labelCurrent && statusBar()->isVisible())
                 {
                     // ui->labelSpeed->setText(QString("DL: %1 | UL: %2")
                     // .arg(formatBytes(rxSpeed))
                     // .arg(formatBytes(txSpeed)));
                     ui->statusbar->showMessage(QString("DL: %1 - UL: %2")
                         .arg(s_rxSpeed, s_txSpeed));
-                }
+                }*/
                 // 2. Aggiornamento della velocità media (prelevata dallo storico del grafico)
                 if (m_bShowAvgMax)
                 {
@@ -1198,9 +1290,12 @@ void MainWindow::setGraphsSettings()
     m_timerNet->setInterval(m_updateIntervalNet);
     m_timerCPU->setInterval(m_updateIntervalCPU);
     m_timerRAM->setInterval(m_updateIntervalRAM);
-    ui->netGraph->setUpdateIntervalNet(m_updateIntervalNet);
-    ui->cpuGraph->setUpdateIntervalNet(m_updateIntervalCPU);
-    ui->memGraph->setUpdateIntervalNet(m_updateIntervalRAM);
+    ui->netGraph->setUpdateInterval(m_updateIntervalNet);
+    ui->cpuGraph->setUpdateInterval(m_updateIntervalCPU);
+    ui->memGraph->setUpdateInterval(m_updateIntervalRAM);
+    m_netForm->graphWidget()->setUpdateInterval(m_updateIntervalNet);
+    m_cpuForm->graphWidget()->setUpdateInterval(m_updateIntervalCPU);
+    m_memForm->graphWidget()->setUpdateInterval(m_updateIntervalRAM);
     /*
     QColor defaultColor = QColor(0, 192, 0, 255);
     defaultColor = QColor(settings->value("pushButtonColorDownload", defaultColor.name()).toString());

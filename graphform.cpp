@@ -1,10 +1,16 @@
 #include "graphform.h"
 #include "ui_graphform.h"
 #include <QCloseEvent>
+#include <QPainterPath>
 #include <QTimer>
 #include <QWindow>
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
+
+namespace
+{
+constexpr QLatin1String kGeometry("Geometry/geometry");
+}
 
 GraphForm::GraphForm(const QString &name, QWidget *parent) :
     QWidget(parent),
@@ -29,6 +35,11 @@ GraphForm::GraphForm(const QString &name, QWidget *parent) :
     connect(ui->graphWidget, &GraphWidget::aboutRequested, this, &GraphForm::aboutDialogRequested);
     connect(ui->graphWidget, &GraphWidget::pauseStateChanged, this, &GraphForm::on_pauseChanged);
     connect(ui->graphWidget, &GraphWidget::pauseRequested, this, &GraphForm::on_pauseChanged);
+    m_saveGeometryTimer = new QTimer(this);
+    m_saveGeometryTimer->setSingleShot(true);
+    m_saveGeometryTimer->setInterval(200);
+    connect(m_saveGeometryTimer, &QTimer::timeout, this, &GraphForm::savePosition);
+
 }
 
 GraphForm::~GraphForm()
@@ -38,12 +49,13 @@ GraphForm::~GraphForm()
 
 void GraphForm::savePosition()
 {
+    // TODO connect to timer like in MainWindow
     if (m_hasBeenShown)
     {
         if (isVisible())
         {
-            settings->setValue("geometry" + this->windowTitle(), saveGeometry());
-            qDebug() << __PRETTY_FUNCTION__ << "geometry";
+            settings->setValue(kGeometry + this->windowTitle(), saveGeometry());
+            qDebug() << __PRETTY_FUNCTION__ << kGeometry + this->windowTitle();
             //settings->setValue("windowState", saveState());
         }
         settings->setValue("WinVisible" + this->windowTitle(), isVisible());
@@ -70,6 +82,7 @@ void GraphForm::on_pauseChanged(bool pauseState)
 void GraphForm::closeEvent(QCloseEvent *event)
 {
     qDebug() << __PRETTY_FUNCTION__ << this->windowTitle();
+    if (m_saveGeometryTimer) m_saveGeometryTimer->stop();
     if (m_hasBeenShown)
     {
         savePosition();
@@ -151,13 +164,28 @@ void GraphForm::mouseMoveEvent(QMouseEvent *event)
     QWidget::mouseMoveEvent(event);
 }
 
+void GraphForm::moveEvent(QMoveEvent *event)
+{
+    qDebug() << __PRETTY_FUNCTION__ << event->pos();
+    QWidget::moveEvent(event);
+    if (m_saveGeometryTimer)
+    {
+        m_saveGeometryTimer->start();
+    }
+    // 2. Chiama la funzione di salvataggio
+    // saveSettings();
+    // (Opzionale) Puoi usare event->pos() per vedere la nuova posizione, ma
+    // QWidget::pos() è più diretto dopo la chiamata alla base.
+    // qDebug() << "Window moved to: " << pos();
+}
+
 void GraphForm::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
     if (!m_geometryRestored)
     {
         m_geometryRestored = true;
-        restoreGeometry(settings->value("geometry" + this->windowTitle()).toByteArray());
+        restoreGeometry(settings->value(kGeometry + this->windowTitle()).toByteArray());
     }
     QTimer::singleShot(200, this, [this]()
     {
@@ -185,10 +213,21 @@ void GraphForm::mouseReleaseEvent(QMouseEvent *event)
 
 void GraphForm::resizeEvent(QResizeEvent *event)
 {
-    QTimer::singleShot(200, this, [this]()
+    QWidget::resizeEvent(event);
+    if (windowFlags() & Qt::FramelessWindowHint)
     {
-        savePosition();
-    });
+        QPainterPath path;
+        path.addRoundedRect(rect(), 12.0, 12.0);
+        setMask(path.toFillPolygon().toPolygon());
+    }
+    else
+    {
+        clearMask();
+    }
+    if (m_saveGeometryTimer)
+    {
+        m_saveGeometryTimer->start();
+    }
 }
 
 void GraphForm::setMaxGridDivisions(int newMaxGridDivisions)
@@ -368,6 +407,16 @@ void GraphForm::setWindowFrameless(bool frameless)
             | Qt::WindowCloseButtonHint;
     }
     setWindowFlags(flags);
+    if (frameless)
+    {
+        QPainterPath path;
+        path.addRoundedRect(rect(), 12.0, 12.0);
+        setMask(path.toFillPolygon().toPolygon());
+    }
+    else
+    {
+        clearMask();
+    }
     if (bVisible)
     {
         show();

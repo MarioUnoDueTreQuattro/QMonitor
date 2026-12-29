@@ -29,7 +29,7 @@ public:
     qint64 getAvgRx() const;
     qint64 getAvgTx() const;
     bool paused() const;
-    void setUpdateIntervalNet(int newUpdateIntervalNet);
+    void setUpdateInterval(int newUpdateInterval);
     void setSampleHistory(SampleHistory *newSampleHistory);
     void setColors(const QVector<QColor> &newColors);
     void setBorderColor(const QColor &newColor);
@@ -77,7 +77,7 @@ private:
     QPen m_borderPen{QColor(48, 48, 48)};
     QPen m_labelPen{QColor(160, 160, 160)};
     // qint64 getTrayVisibleMax(int visibleSamples) const;
-    int m_updateIntervalNet;
+    int m_updateInterval;
     int m_maxGridDivisions;
     static constexpr int MarginLeft = 55;
     static constexpr int MarginRight = 0;

@@ -7,6 +7,12 @@
 #include <QScreen>
 #include <QTimer>
 
+namespace
+{
+constexpr QLatin1String kPosition("SettingsDialog/SettingsPosition");
+constexpr QLatin1String kTab("SettingsDialog/SettingsTab");
+}
+
 SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent),
     ui(new Ui::SettingsDialog)
 {
@@ -50,7 +56,7 @@ void SettingsDialog::saveSettings()
 {
     settings->setValue("SingleInstance", ui->checkSingleInstance->isChecked());
     settings->setValue("ShowAvgMaxNet", ui->checkShowAvgMax->isChecked());
-    settings->setValue("SettingsTab", ui->tabWidget->currentIndex());
+    settings->setValue(kTab, ui->tabWidget->currentIndex());
     // settingsMgr->setValue("ForceDolphin", ui->checkForceDolphin->isChecked());
     saveColors();
     settings->setValue("DrawModeLinesNet", ui->radioButtonDrawModeLines->isChecked());
@@ -92,8 +98,8 @@ void SettingsDialog::loadSettings()
     // int pos_x = (screenGeometry.width() - this->width()) / 2;
     // int pos_y = (screenGeometry.height() - this->height()) / 2;
     // QSettings settings(QApplication::organizationName(), QApplication::applicationName());
-    // QPoint savedPos = settings->value("SettingsPosition", QPoint(pos_x, pos_y)).toPoint();
-    QPoint savedPos = settings->value("SettingsPosition", defaultPos).toPoint();
+    // QPoint savedPos = settings->value(kPosition, QPoint(pos_x, pos_y)).toPoint();
+    QPoint savedPos = settings->value(kPosition, defaultPos).toPoint();
     move(savedPos);
     // QScreen *screen = QGuiApplication::screenAt(savedPos);
     // if (screen)
@@ -106,7 +112,7 @@ void SettingsDialog::loadSettings()
     //      // Se la posizione non è valida, centra la finestra
     // move(QPoint(pos_x, pos_y));
     // }
-    int iTab = settings->value("SettingsTab", 0).toInt();
+    int iTab = settings->value(kTab, 0).toInt();
     ui->tabWidget->setCurrentIndex(iTab);
     bool bShowAvgMax = settings->value("ShowAvgMaxNet", true).toBool();
     ui->checkShowAvgMax->setChecked(bShowAvgMax);
@@ -182,7 +188,7 @@ void SettingsDialog::loadSettings()
 void SettingsDialog::saveWindowPosition()
 {
     // settings->setValue("SettingsPosition", pos());
-    settings->setValue("SettingsPosition", geometry().topLeft());
+    settings->setValue(kPosition, geometry().topLeft());
     // qDebug() << __PRETTY_FUNCTION__ << " posX:" << pos().x() << " - posY:" << pos().y();
 }
 
@@ -210,7 +216,7 @@ void SettingsDialog::on_SettingsDialog_accepted()
 
 void SettingsDialog::saveCurrentTabIndex(int)
 {
-    settings->setValue("SettingsTab", ui->tabWidget->currentIndex());
+    settings->setValue(kTab, ui->tabWidget->currentIndex());
 }
 
 void SettingsDialog::on_buttonBox_clicked(QAbstractButton *button)

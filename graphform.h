@@ -42,9 +42,10 @@ protected:
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
-
+    void moveEvent(QMoveEvent *event) override;
 private:
     Ui::GraphForm *ui;
+    QTimer *m_saveGeometryTimer;
     QSettings *settings;
     QPoint m_dragPosition;
     QPoint m_dragStartPosition;
@@ -57,10 +58,11 @@ private:
     bool m_geometryRestored = false;
     void updateX11SkipTaskbar();
     void readSettings();
-    void savePosition();
     void on_actionSettings_triggered();
     void aboutDialogRequested();
     void on_pauseChanged(bool pauseState);
+private slots:
+    void savePosition();
 signals:
     void settingsRequested(); // custom signal
     void aboutRequested(); // custom signal

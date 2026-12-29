@@ -29,7 +29,9 @@ protected:
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void moveEvent(QMoveEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 private slots:
+   void saveWindowGeometry();
     void saveSettings();
     void readSettings();
     void updateStats();
@@ -49,6 +51,8 @@ private slots:
     void quitApplication();
     void hideForm(QWidget *form);
 private:
+    QTimer *m_saveGeometryTimer;
+    bool m_hasBeenShown = false;
     Ui::MainWindow *ui;
     GraphForm *m_netForm;
     GraphForm *m_cpuForm;

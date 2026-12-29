@@ -16,11 +16,13 @@ GraphWidget::GraphWidget(QWidget *parent)
     setMinimumSize(80, 60);
     setContextMenuPolicy(Qt::CustomContextMenu);
     connect(this, &QWidget::customContextMenuRequested, this, &GraphWidget::showContextMenu);
-    m_gridFont = QFont("SansSerif", 8);
+    // m_gridFont = QFont("SansSerif", 8);
+    m_gridFont = font();
+    // m_gridFont.setPointSize(m_gridFont.pointSize()-2);
     QFontMetrics fm(m_gridFont);
     m_labelHeight = fm.height();
     m_labelHeight = m_labelHeight + 1; // vertical breathing room between rows
-    m_updateIntervalNet = 2000;
+    m_updateInterval = 2000;
 }
 
 void GraphWidget::showContextMenu(const QPoint &pos)
@@ -467,9 +469,9 @@ void GraphWidget::paintTrayBars(QPainter &painter, const QRect &graphRect,
     }
 }
 
-void GraphWidget::setUpdateIntervalNet(int newUpdateIntervalNet)
+void GraphWidget::setUpdateInterval(int newUpdateInterval)
 {
-    m_updateIntervalNet = newUpdateIntervalNet;
+    m_updateInterval = newUpdateInterval;
 }
 
 void GraphWidget::paintEvent(QPaintEvent *)
