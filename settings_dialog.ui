@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>384</width>
-    <height>431</height>
+    <width>353</width>
+    <height>501</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -26,7 +26,7 @@
       <attribute name="title">
        <string>General</string>
       </attribute>
-      <layout class="QVBoxLayout" name="verticalLayout_23">
+      <layout class="QVBoxLayout" name="verticalLayout_24">
        <item>
         <widget class="QCheckBox" name="checkSingleInstance">
          <property name="enabled">
@@ -38,10 +38,62 @@
         </widget>
        </item>
        <item>
-        <widget class="QCheckBox" name="checkBoxTitlebar">
-         <property name="text">
-          <string>Hide window title bar</string>
+        <widget class="QGroupBox" name="groupBox_5">
+         <property name="title">
+          <string>Title bar:</string>
          </property>
+         <layout class="QVBoxLayout" name="verticalLayout_23">
+          <item>
+           <widget class="QCheckBox" name="checkBoxTitlebar">
+            <property name="text">
+             <string>Hide window title bar</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_18">
+            <item>
+             <widget class="QLabel" name="label_29">
+              <property name="text">
+               <string>Rounded corners size:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="spinBoxRoundCorners">
+              <property name="suffix">
+               <string> picels</string>
+              </property>
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>32</number>
+              </property>
+              <property name="singleStep">
+               <number>1</number>
+              </property>
+              <property name="value">
+               <number>12</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_18">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+         </layout>
         </widget>
        </item>
        <item>

@@ -21,6 +21,7 @@ namespace
 constexpr QLatin1String kGeometry("Geometry/MainWindow");
 constexpr QLatin1String kWindowState("Geometry/windowState");
 constexpr QLatin1String kGraphSplitter("Geometry/graphSplitter");
+constexpr QLatin1String kRoundCornersSize("RoundCornersSize");
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -504,8 +505,9 @@ void MainWindow::resizeEvent(QResizeEvent *event)
     qDebug() << __PRETTY_FUNCTION__ << event->size();
     if (windowFlags() & Qt::FramelessWindowHint)
     {
+        int iRoundCornersSize = settings->value(kRoundCornersSize, 12).toInt();
         QPainterPath path;
-        path.addRoundedRect(rect(), 12.0, 12.0);
+        path.addRoundedRect(rect(), iRoundCornersSize, iRoundCornersSize);
         setMask(path.toFillPolygon().toPolygon());
     }
     else
@@ -800,8 +802,9 @@ void MainWindow::setWindowFrameless(bool frameless)
     // Applica o rimuove subito la maschera arrotondata
     if (frameless)
     {
+        int iRoundCornersSize = settings->value(kRoundCornersSize, 12).toInt();
         QPainterPath path;
-        path.addRoundedRect(rect(), 12.0, 12.0);
+        path.addRoundedRect(rect(), iRoundCornersSize, iRoundCornersSize);
         setMask(path.toFillPolygon().toPolygon());
     }
     else

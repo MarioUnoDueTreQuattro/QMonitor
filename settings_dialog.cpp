@@ -11,12 +11,14 @@ namespace
 {
 constexpr QLatin1String kPosition("SettingsDialog/SettingsPosition");
 constexpr QLatin1String kTab("SettingsDialog/SettingsTab");
+constexpr QLatin1String kRoundCornersSize("RoundCornersSize");
 }
 
 SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent),
     ui(new Ui::SettingsDialog)
 {
     ui->setupUi(this);
+    connect(ui->checkBoxTitlebar, &QCheckBox::checkStateChanged, this, &SettingsDialog::onCheckBoxTitlebarCheckStateChanged);
     setWindowFlags(windowFlags() | Qt::Dialog);
     adjustSize();
     // setWindowFlags(Qt::MSWindowsFixedSizeDialogHint);
@@ -79,7 +81,8 @@ void SettingsDialog::saveSettings()
     settings->setValue("MaxGridDivisionsCPU", ui->spinBoxDivisionsCPU->value());
     settings->setValue("MaxGridDivisionsMemory", ui->spinBoxDivisionsMemory->value());
     const auto style = ui->comboGridLinesStyle->currentData().value<Qt::PenStyle>();
-       settings->setValue("GridLinesStyle", static_cast<int>(style));
+    settings->setValue("GridLinesStyle", static_cast<int>(style));
+    settings->setValue(kRoundCornersSize, ui->spinBoxRoundCorners->value());
     settings->sync();
 }
 
@@ -183,6 +186,11 @@ void SettingsDialog::loadSettings()
     {
         ui->comboGridLinesStyle->setCurrentIndex(index);
     }
+    ui->spinBoxRoundCorners->setValue(settings->value(kRoundCornersSize, 12).toInt());
+    if (bTitle) // Don't hide title bar
+        ui->spinBoxRoundCorners->setEnabled(true);
+    else
+        ui->spinBoxRoundCorners->setEnabled(false);
 }
 
 void SettingsDialog::saveWindowPosition()
@@ -276,7 +284,6 @@ void SettingsDialog::loadColors()
     ui->spinBoxBorderOpacity->setValue(settings->value("BorderOpacity", 75).toInt());
     ui->spinBoxGridLinesOpacity->setValue(settings->value("GridLinesOpacity", 75).toInt());
     ui->spinBoxLabelOpacity->setValue(settings->value("LabelOpacity", 100).toInt());
-
 }
 
 void SettingsDialog::saveColors()
@@ -296,7 +303,6 @@ void SettingsDialog::saveColors()
     settings->setValue("BorderOpacity", ui->spinBoxBorderOpacity->value());
     settings->setValue("GridLinesOpacity", ui->spinBoxGridLinesOpacity->value());
     settings->setValue("LabelOpacity", ui->spinBoxLabelOpacity->value());
-
 }
 
 void SettingsDialog::on_checkBoxMonitorNet_checkStateChanged(const Qt::CheckState &arg1)
@@ -406,3 +412,11 @@ void SettingsDialog::setupLineStyleComboBox(QComboBox *combo)
             QVariant::fromValue(style));
     }
 }
+void SettingsDialog::onCheckBoxTitlebarCheckStateChanged(const Qt::CheckState &arg1)
+{
+    if (arg1 == Qt::Unchecked) // Don't hide title bar
+        ui->spinBoxRoundCorners->setEnabled(false);
+    else
+        ui->spinBoxRoundCorners->setEnabled(true);
+}
+

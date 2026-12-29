@@ -48,6 +48,8 @@ private slots:
     void on_checkBoxMonitorMemory_checkStateChanged(const Qt::CheckState &arg1);
     void saveWindowPosition();
 
+    void onCheckBoxTitlebarCheckStateChanged(const Qt::CheckState &arg1);
+
 protected:
     void moveEvent(QMoveEvent *event) override;
 signals:

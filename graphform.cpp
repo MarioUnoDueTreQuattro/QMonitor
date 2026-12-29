@@ -10,6 +10,7 @@
 namespace
 {
 constexpr QLatin1String kGeometry("Geometry/geometry");
+constexpr QLatin1String kRoundCornersSize("RoundCornersSize");
 }
 
 GraphForm::GraphForm(const QString &name, QWidget *parent) :
@@ -39,7 +40,6 @@ GraphForm::GraphForm(const QString &name, QWidget *parent) :
     m_saveGeometryTimer->setSingleShot(true);
     m_saveGeometryTimer->setInterval(200);
     connect(m_saveGeometryTimer, &QTimer::timeout, this, &GraphForm::savePosition);
-
 }
 
 GraphForm::~GraphForm()
@@ -216,8 +216,9 @@ void GraphForm::resizeEvent(QResizeEvent *event)
     QWidget::resizeEvent(event);
     if (windowFlags() & Qt::FramelessWindowHint)
     {
+        int iRoundCornersSize = settings->value(kRoundCornersSize, 12).toInt();
         QPainterPath path;
-        path.addRoundedRect(rect(), 12.0, 12.0);
+        path.addRoundedRect(rect(), iRoundCornersSize, iRoundCornersSize);
         setMask(path.toFillPolygon().toPolygon());
     }
     else
@@ -409,8 +410,9 @@ void GraphForm::setWindowFrameless(bool frameless)
     setWindowFlags(flags);
     if (frameless)
     {
+        int iRoundCornersSize = settings->value(kRoundCornersSize, 12).toInt();
         QPainterPath path;
-        path.addRoundedRect(rect(), 12.0, 12.0);
+        path.addRoundedRect(rect(), iRoundCornersSize, iRoundCornersSize);
         setMask(path.toFillPolygon().toPolygon());
     }
     else
